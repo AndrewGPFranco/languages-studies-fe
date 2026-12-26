@@ -1,0 +1,185 @@
+export type AppLocale = 'pt-BR' | 'en';
+
+export interface Translations {
+  pageTitle: string;
+  brandName: string;
+  logoAlt: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  controls: {
+    languageGroupLabel: string;
+    switchToDark: string;
+    switchToLight: string;
+    darkLabel: string;
+    lightLabel: string;
+  };
+  form: {
+    label: string;
+    placeholder: string;
+    useExample: string;
+    characters: string;
+    clear: string;
+    analyze: string;
+    analyzing: string;
+  };
+  loading: {
+    title: string;
+    subtitle: string;
+  };
+  empty: {
+    title: string;
+    subtitle: string;
+  };
+  results: {
+    regionLabel: string;
+    stanzaSingular: string;
+    stanzaPlural: string;
+    hideAllTranslations: string;
+    showAllTranslations: string;
+  };
+  card: {
+    stanzaPrefix: string;
+    hideTranslation: string;
+    showTranslation: string;
+    originalLabel: string;
+    originalAriaLabel: string;
+    translationLabel: string;
+    translationAriaLabel: string;
+    expressionsTitle: string;
+    expressionsAriaLabel: string;
+    listeningTipTitle: string;
+    listeningTipAriaLabel: string;
+  };
+  errors: {
+    emptyBlocks: string;
+    unreachable: string;
+    serverError: string;
+    invalidLyrics: string;
+    generic: string;
+  };
+}
+
+export const TRANSLATIONS: Record<AppLocale, Translations> = {
+  'pt-BR': {
+    pageTitle: 'Languages Studies — Análise de Letras',
+    brandName: 'Languages Studies',
+    logoAlt: 'Logo Languages Studies',
+    heroTitle: 'Análise de Letras para Listening',
+    heroSubtitle:
+      'Cole a letra de uma música em inglês para receber a tradução natural por estrofe, expressões importantes e dicas práticas de pronúncia e escuta.',
+    controls: {
+      languageGroupLabel: 'Idioma da interface',
+      switchToDark: 'Ativar modo escuro',
+      switchToLight: 'Ativar modo claro',
+      darkLabel: 'Escuro',
+      lightLabel: 'Claro',
+    },
+    form: {
+      label: 'Letra da música (em inglês)',
+      placeholder: 'Cole aqui a letra ou um trecho da música em inglês...',
+      useExample: 'Usar exemplo',
+      characters: 'caracteres',
+      clear: 'Limpar',
+      analyze: 'Analisar letra',
+      analyzing: 'Analisando...',
+    },
+    loading: {
+      title: 'Analisando estrofes e dicas de listening...',
+      subtitle: 'Isso pode levar alguns segundos enquanto a IA processa a letra.',
+    },
+    empty: {
+      title: 'Sua análise aparecerá aqui',
+      subtitle:
+        'Cole uma letra em inglês ao lado e clique em "Analisar letra" para visualizar as estrofes, expressões idiomáticas e dicas de listening.',
+    },
+    results: {
+      regionLabel: 'Resultado da análise',
+      stanzaSingular: 'estrofe analisada',
+      stanzaPlural: 'estrofes analisadas',
+      hideAllTranslations: 'Ocultar todas as traduções',
+      showAllTranslations: 'Mostrar todas as traduções',
+    },
+    card: {
+      stanzaPrefix: 'Estrofe',
+      hideTranslation: 'Ocultar tradução',
+      showTranslation: 'Mostrar tradução',
+      originalLabel: 'Original (EN)',
+      originalAriaLabel: 'Original em inglês',
+      translationLabel: 'Tradução (PT-BR)',
+      translationAriaLabel: 'Tradução em português',
+      expressionsTitle: 'Expressões & Vocabulário',
+      expressionsAriaLabel: 'Expressões e vocabulário',
+      listeningTipTitle: 'Dica de Listening',
+      listeningTipAriaLabel: 'Dica de listening',
+    },
+    errors: {
+      emptyBlocks: 'A API não retornou blocos de análise para esta letra.',
+      unreachable:
+        'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.',
+      serverError: 'Erro interno no servidor ao analisar a letra. Tente novamente em instantes.',
+      invalidLyrics: 'A letra enviada é inválida ou está vazia.',
+      generic: 'Não foi possível concluir a análise da letra. Tente novamente.',
+    },
+  },
+  en: {
+    pageTitle: 'Languages Studies — Lyrics Analyzer',
+    brandName: 'Languages Studies',
+    logoAlt: 'Languages Studies logo',
+    heroTitle: 'Lyrics Analyzer for Listening',
+    heroSubtitle:
+      'Paste English song lyrics to get a natural stanza-by-stanza translation, key expressions, and practical pronunciation and listening tips.',
+    controls: {
+      languageGroupLabel: 'Interface language',
+      switchToDark: 'Enable dark mode',
+      switchToLight: 'Enable light mode',
+      darkLabel: 'Dark',
+      lightLabel: 'Light',
+    },
+    form: {
+      label: 'Song lyrics (in English)',
+      placeholder: 'Paste the full lyrics or an excerpt in English here...',
+      useExample: 'Use example',
+      characters: 'characters',
+      clear: 'Clear',
+      analyze: 'Analyze lyrics',
+      analyzing: 'Analyzing...',
+    },
+    loading: {
+      title: 'Analyzing stanzas and listening tips...',
+      subtitle: 'This may take a few seconds while AI processes the lyrics.',
+    },
+    empty: {
+      title: 'Your analysis will appear here',
+      subtitle:
+        'Paste English lyrics on the left and click "Analyze lyrics" to see stanza translations, expressions, and listening tips.',
+    },
+    results: {
+      regionLabel: 'Analysis results',
+      stanzaSingular: 'stanza analyzed',
+      stanzaPlural: 'stanzas analyzed',
+      hideAllTranslations: 'Hide all translations',
+      showAllTranslations: 'Show all translations',
+    },
+    card: {
+      stanzaPrefix: 'Stanza',
+      hideTranslation: 'Hide translation',
+      showTranslation: 'Show translation',
+      originalLabel: 'Original (EN)',
+      originalAriaLabel: 'Original in English',
+      translationLabel: 'Translation (PT-BR)',
+      translationAriaLabel: 'Translation in Portuguese',
+      expressionsTitle: 'Expressions & Vocabulary',
+      expressionsAriaLabel: 'Expressions and vocabulary',
+      listeningTipTitle: 'Listening Tip',
+      listeningTipAriaLabel: 'Listening tip',
+    },
+    errors: {
+      emptyBlocks: 'The API did not return any analysis blocks for these lyrics.',
+      unreachable:
+        'Could not connect to the API. Make sure the backend is running at http://localhost:8080.',
+      serverError: 'Internal server error while analyzing the lyrics. Please try again shortly.',
+      invalidLyrics: 'The submitted lyrics are invalid or empty.',
+      generic: 'Could not complete the lyrics analysis. Please try again.',
+    },
+  },
+};

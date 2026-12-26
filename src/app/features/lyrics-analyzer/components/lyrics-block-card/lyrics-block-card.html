@@ -1,25 +1,32 @@
-<article class="card" [attr.aria-label]="'Estrofe ' + stanzaNumber()">
-  <header class="card-header">
-    <span class="stanza-badge">Estrofe {{ stanzaNumber() }}</span>
+<article class="stanza" [attr.aria-label]="t().card.stanzaPrefix + ' ' + stanzaNumber()">
+  <header class="stanza-header">
+    <div class="stanza-heading">
+      <span class="stanza-index">{{ formattedNumber() }}</span>
+      <span class="stanza-label">{{ t().card.stanzaPrefix }}</span>
+    </div>
+
     <button
       type="button"
       class="toggle-btn"
       [attr.aria-expanded]="translationVisible()"
       (click)="toggleTranslation()"
     >
-      {{ translationVisible() ? 'Ocultar tradução' : 'Mostrar tradução' }}
+      {{ translationVisible() ? t().card.hideTranslation : t().card.showTranslation }}
     </button>
   </header>
 
   <div class="lyrics-grid" [class.single-column]="!translationVisible()">
-    <section class="lyrics-column" aria-label="Original em inglês">
-      <h3 class="column-label">Original (EN)</h3>
+    <section class="lyrics-column" [attr.aria-label]="t().card.originalAriaLabel">
+      <h3 class="column-label">{{ t().card.originalLabel }}</h3>
       <p class="lyrics-text original">{{ block().original }}</p>
     </section>
 
     @if (translationVisible()) {
-      <section class="lyrics-column translation-column" aria-label="Tradução em português">
-        <h3 class="column-label">Tradução (PT-BR)</h3>
+      <section
+        class="lyrics-column translation-column"
+        [attr.aria-label]="t().card.translationAriaLabel"
+      >
+        <h3 class="column-label">{{ t().card.translationLabel }}</h3>
         <p class="lyrics-text translation">{{ block().traducao }}</p>
       </section>
     }
@@ -27,15 +34,21 @@
 
   <div class="notes-grid">
     @if (block().expressao) {
-      <section class="note-box note-expression" aria-label="Expressões e vocabulário">
-        <h3 class="note-title">Expressões &amp; Vocabulário</h3>
+      <section
+        class="note-box note-expression"
+        [attr.aria-label]="t().card.expressionsAriaLabel"
+      >
+        <h3 class="note-title">{{ t().card.expressionsTitle }}</h3>
         <p class="note-text">{{ block().expressao }}</p>
       </section>
     }
 
     @if (block().dica_escuta) {
-      <section class="note-box note-listening" aria-label="Dica de listening">
-        <h3 class="note-title">Dica de Listening</h3>
+      <section
+        class="note-box note-listening"
+        [attr.aria-label]="t().card.listeningTipAriaLabel"
+      >
+        <h3 class="note-title">{{ t().card.listeningTipTitle }}</h3>
         <p class="note-text">{{ block().dica_escuta }}</p>
       </section>
     }

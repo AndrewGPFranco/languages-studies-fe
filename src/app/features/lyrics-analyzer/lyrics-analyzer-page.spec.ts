@@ -1,18 +1,28 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { I18nService } from '../../core/services/i18n.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { LyricsAnalyzerPage } from './lyrics-analyzer-page';
 
 describe('LyricsAnalyzerPage', () => {
   let httpTesting: HttpTestingController;
+  let i18n: I18nService;
+  let theme: ThemeService;
 
   beforeEach(async () => {
+    localStorage.clear();
+
     await TestBed.configureTestingModule({
       imports: [LyricsAnalyzerPage],
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     httpTesting = TestBed.inject(HttpTestingController);
+    i18n = TestBed.inject(I18nService);
+    theme = TestBed.inject(ThemeService);
+    i18n.setLocale('pt-BR');
+    theme.setTheme('light');
   });
 
   afterEach(() => {
@@ -74,5 +84,37 @@ describe('LyricsAnalyzerPage', () => {
 
     const alert = element.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('Não foi possível conectar à API');
+  });
+
+  it('should switch interface language to English', async () => {
+    const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const enButton = Array.from(element.querySelectorAll<HTMLButtonElement>('.locale-btn')).find(
+      (btn) => btn.textContent?.trim() === 'EN',
+    )!;
+
+    enButton.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('h1')?.textContent).toContain('Lyrics Analyzer for Listening');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('should toggle dark mode and update document theme attribute', async () => {
+    const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const themeButton = element.querySelector<HTMLButtonElement>('.theme-btn')!;
+
+    expect(document.documentElement.dataset['theme']).toBe('light');
+
+    themeButton.click();
+    await fixture.whenStable();
+
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(theme.isDark()).toBe(true);
   });
 });
