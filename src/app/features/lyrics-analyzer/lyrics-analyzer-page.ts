@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -16,7 +17,7 @@ All along you've known just what to do`;
 
 @Component({
   selector: 'app-lyrics-analyzer-page',
-  imports: [LyricsBlockCard],
+  imports: [LyricsBlockCard, NgOptimizedImage],
   templateUrl: './lyrics-analyzer-page.html',
   styleUrl: './lyrics-analyzer-page.css',
 })
