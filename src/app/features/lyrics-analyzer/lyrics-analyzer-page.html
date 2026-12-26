@@ -1,0 +1,111 @@
+<div class="page">
+  <header class="hero">
+    <p class="eyebrow">Languages Studies</p>
+    <h1 class="title">Análise de Letras para Listening</h1>
+    <p class="subtitle">
+      Cole a letra de uma música em inglês para receber a tradução natural por estrofe, expressões
+      importantes e dicas práticas de pronúncia e escuta.
+    </p>
+  </header>
+
+  <main class="content">
+    <section class="form-card" aria-labelledby="lyrics-form-heading">
+      <form (submit)="analyze($event)" novalidate>
+        <div class="field-header">
+          <label id="lyrics-form-heading" for="lyrics-input" class="field-label">
+            Letra da música (em inglês)
+          </label>
+          <button
+            type="button"
+            class="link-btn"
+            [disabled]="isLoading()"
+            (click)="loadExample()"
+          >
+            Usar exemplo
+          </button>
+        </div>
+
+        <textarea
+          id="lyrics-input"
+          class="lyrics-textarea"
+          rows="8"
+          placeholder="Cole aqui a letra ou um trecho da música em inglês..."
+          [value]="lyrics()"
+          [disabled]="isLoading()"
+          (input)="onLyricsInput($event)"
+        ></textarea>
+
+        <div class="form-footer">
+          <span class="char-count" aria-live="polite">
+            {{ characterCount() }} caracteres
+          </span>
+
+          <div class="actions">
+            @if (lyrics() || hasResults()) {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="isLoading()"
+                (click)="clear()"
+              >
+                Limpar
+              </button>
+            }
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="!canSubmit()"
+              [attr.aria-busy]="isLoading()"
+            >
+              @if (isLoading()) {
+                <span class="spinner" aria-hidden="true"></span>
+                Analisando...
+              } @else {
+                Analisar letra
+              }
+            </button>
+          </div>
+        </div>
+      </form>
+
+      @if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">
+          {{ error }}
+        </div>
+      }
+    </section>
+
+    <section class="results-section" aria-live="polite" aria-label="Resultado da análise">
+      @if (isLoading() && !hasResults()) {
+        <div class="status-card">
+          <p class="status-title">Analisando estrofes e dicas de listening...</p>
+          <p class="status-subtitle">Isso pode levar alguns segundos enquanto a IA processa a letra.</p>
+        </div>
+      } @else if (hasResults()) {
+        <div class="results-header">
+          <h2 class="results-title">
+            {{ blocks().length }} {{ blocks().length === 1 ? 'estrofe analisada' : 'estrofes analisadas' }}
+          </h2>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="toggleAllTranslations()"
+          >
+            {{ showAllTranslations() ? 'Ocultar todas as traduções' : 'Mostrar todas as traduções' }}
+          </button>
+        </div>
+
+        <div class="cards-list">
+          @for (block of blocks(); track $index) {
+            <app-lyrics-block-card
+              [block]="block"
+              [stanzaNumber]="$index + 1"
+              [showTranslation]="showAllTranslations()"
+            />
+          }
+        </div>
+      }
+    </section>
+  </main>
+</div>

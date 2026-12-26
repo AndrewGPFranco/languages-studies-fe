@@ -1,0 +1,43 @@
+<article class="card" [attr.aria-label]="'Estrofe ' + stanzaNumber()">
+  <header class="card-header">
+    <span class="stanza-badge">Estrofe {{ stanzaNumber() }}</span>
+    <button
+      type="button"
+      class="toggle-btn"
+      [attr.aria-expanded]="translationVisible()"
+      (click)="toggleTranslation()"
+    >
+      {{ translationVisible() ? 'Ocultar tradução' : 'Mostrar tradução' }}
+    </button>
+  </header>
+
+  <div class="lyrics-grid" [class.single-column]="!translationVisible()">
+    <section class="lyrics-column" aria-label="Original em inglês">
+      <h3 class="column-label">Original (EN)</h3>
+      <p class="lyrics-text original">{{ block().original }}</p>
+    </section>
+
+    @if (translationVisible()) {
+      <section class="lyrics-column translation-column" aria-label="Tradução em português">
+        <h3 class="column-label">Tradução (PT-BR)</h3>
+        <p class="lyrics-text translation">{{ block().traducao }}</p>
+      </section>
+    }
+  </div>
+
+  <div class="notes-grid">
+    @if (block().expressao) {
+      <section class="note-box note-expression" aria-label="Expressões e vocabulário">
+        <h3 class="note-title">Expressões &amp; Vocabulário</h3>
+        <p class="note-text">{{ block().expressao }}</p>
+      </section>
+    }
+
+    @if (block().dica_escuta) {
+      <section class="note-box note-listening" aria-label="Dica de listening">
+        <h3 class="note-title">Dica de Listening</h3>
+        <p class="note-text">{{ block().dica_escuta }}</p>
+      </section>
+    }
+  </div>
+</article>
