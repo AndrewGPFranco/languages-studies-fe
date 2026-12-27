@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, of, throwError } from 'rxjs';
 import {
   ExistingSongMatch,
   InputLyricsAnalysisRequest,
@@ -15,9 +15,7 @@ export class LyricsAnalyzerService {
   analyze(input: InputLyricsAnalysisRequest): Observable<LyricsAnalysisResponse> {
     const payload: InputLyricsAnalysisRequest = {
       songName: input.songName.trim(),
-      lyrics: {
-        content: input.lyrics.content.trim(),
-      },
+      lyrics: input.lyrics.trim(),
       username: input.username.trim(),
     };
 
@@ -26,73 +24,31 @@ export class LyricsAnalyzerService {
 
   findBySongName(songName: string): Observable<ExistingSongMatch | null> {
     const trimmed = songName.trim();
-    return this.http
-      .get<string | LyricsAnalysisResponse | null>(
-        `${this.baseUrl}/${encodeURIComponent(trimmed)}`,
-      )
-      .pipe(map((response) => this.parseExistingResponse(trimmed, response)));
+    const params = new HttpParams().set('songName', trimmed);
+
+    return this.http.get<LyricsAnalysisResponse>(this.baseUrl, { params }).pipe(
+      map((response) => this.parseExistingResponse(trimmed, response)),
+      catchError((err: unknown) => {
+        if (err instanceof HttpErrorResponse && err.status === 404) {
+          return of(null);
+        }
+        return throwError(() => err);
+      }),
+    );
   }
 
   private parseExistingResponse(
     songName: string,
-    response: string | LyricsAnalysisResponse | null | undefined,
+    response: LyricsAnalysisResponse | null | undefined,
   ): ExistingSongMatch | null {
-    if (!response) {
+    if (!response || !Array.isArray(response.blocos) || response.blocos.length === 0) {
       return null;
     }
 
-    if (typeof response === 'object' && Array.isArray(response.blocos) && response.blocos.length > 0) {
-      return {
-        songName,
-        rawText: response.blocos.map((block) => block.original).join('\n\n'),
-        analysis: response,
-      };
-    }
-
-    if (typeof response === 'string') {
-      const text = response.trim();
-      if (!text) {
-        return null;
-      }
-
-      const parsed = this.tryParseAnalysis(text);
-      if (parsed) {
-        return {
-          songName,
-          rawText: parsed.blocos.map((block) => block.original).join('\n\n'),
-          analysis: parsed,
-        };
-      }
-
-      return {
-        songName,
-        rawText: text,
-        analysis: null,
-      };
-    }
-
-    return null;
-  }
-
-  private tryParseAnalysis(text: string): LyricsAnalysisResponse | null {
-    if (!text.startsWith('{')) {
-      return null;
-    }
-
-    try {
-      const parsed: unknown = JSON.parse(text);
-      if (
-        typeof parsed === 'object' &&
-        parsed !== null &&
-        'blocos' in parsed &&
-        Array.isArray((parsed as LyricsAnalysisResponse).blocos) &&
-        (parsed as LyricsAnalysisResponse).blocos.length > 0
-      ) {
-        return parsed as LyricsAnalysisResponse;
-      }
-      return null;
-    } catch {
-      return null;
-    }
+    return {
+      songName,
+      rawText: response.blocos.map((block) => block.original).join('\n\n'),
+      analysis: response,
+    };
   }
 }

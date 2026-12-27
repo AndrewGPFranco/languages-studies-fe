@@ -118,14 +118,20 @@
 
             @if (!isUsingDatabaseSong()) {
               <div class="field-group">
-                <label for="username-input" class="field-label">
-                  {{ t().form.usernameLabel }}
-                </label>
+                <div class="field-header-row">
+                  <label for="username-input" class="field-label">
+                    {{ t().form.usernameLabel }}
+                  </label>
+                  <span class="meta-counter" aria-hidden="true">
+                    {{ username().length }}/{{ usernameMaxLength }}
+                  </span>
+                </div>
                 <input
                   id="username-input"
                   type="text"
                   class="text-input"
                   autocomplete="username"
+                  [attr.maxlength]="usernameMaxLength"
                   [placeholder]="t().form.usernamePlaceholder"
                   [value]="username()"
                   [disabled]="isLoading()"
@@ -146,6 +152,7 @@
             id="lyrics-input"
             class="lyrics-textarea"
             rows="11"
+            [attr.maxlength]="lyricsMaxLength"
             [placeholder]="t().form.placeholder"
             [value]="lyrics()"
             [disabled]="isLoading()"

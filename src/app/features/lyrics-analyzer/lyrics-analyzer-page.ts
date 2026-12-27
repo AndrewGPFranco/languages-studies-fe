@@ -4,13 +4,15 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   catchError,
-  debounceTime,
+  debounce,
   distinctUntilChanged,
+  EMPTY,
   finalize,
   map,
   of,
   Subject,
   switchMap,
+  timer,
 } from 'rxjs';
 import { AppLocale, Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
@@ -24,6 +26,8 @@ type ErrorKey = keyof Translations['errors'];
 
 const USERNAME_STORAGE_KEY = 'languages-studies:username';
 const SONG_NAME_MAX_LENGTH = 50;
+const USERNAME_MAX_LENGTH = 25;
+const LYRICS_MAX_LENGTH = 10_000;
 const SONG_LOOKUP_DEBOUNCE_MS = 450;
 
 @Component({
@@ -44,6 +48,8 @@ export class LyricsAnalyzerPage {
 
   protected readonly t = this.i18n.t;
   protected readonly songNameMaxLength = SONG_NAME_MAX_LENGTH;
+  protected readonly usernameMaxLength = USERNAME_MAX_LENGTH;
+  protected readonly lyricsMaxLength = LYRICS_MAX_LENGTH;
   protected readonly songName = signal('');
   protected readonly username = signal(this.readSavedUsername());
   protected readonly lyrics = signal('');
@@ -63,12 +69,16 @@ export class LyricsAnalyzerPage {
 
   protected readonly canSubmit = computed(() => {
     const name = this.songName().trim();
+    const user = this.username().trim();
+    const content = this.lyrics().trim();
     return (
       !this.isLoading() &&
       name.length > 0 &&
       name.length <= SONG_NAME_MAX_LENGTH &&
-      this.username().trim().length > 0 &&
-      this.lyrics().trim().length > 0
+      user.length > 0 &&
+      user.length <= USERNAME_MAX_LENGTH &&
+      content.length > 0 &&
+      content.length <= LYRICS_MAX_LENGTH
     );
   });
   protected readonly hasResults = computed(() => this.blocks().length > 0);
@@ -78,7 +88,7 @@ export class LyricsAnalyzerPage {
     this.songNameLookup$
       .pipe(
         map((name) => name.trim()),
-        debounceTime(SONG_LOOKUP_DEBOUNCE_MS),
+        debounce((name) => (name.length >= 2 ? timer(SONG_LOOKUP_DEBOUNCE_MS) : EMPTY)),
         distinctUntilChanged(),
         switchMap((name) => {
           if (name.length < 2) {
@@ -126,6 +136,7 @@ export class LyricsAnalyzerPage {
   protected onLyricsInput(event: Event): void {
     const target = event.target as HTMLTextAreaElement;
     this.lyrics.set(target.value);
+    this.isUsingDatabaseSong.set(false);
     this.clearError();
   }
 
@@ -188,7 +199,9 @@ export class LyricsAnalyzerPage {
       !songName ||
       songName.length > SONG_NAME_MAX_LENGTH ||
       !username ||
+      username.length > USERNAME_MAX_LENGTH ||
       !content ||
+      content.length > LYRICS_MAX_LENGTH ||
       this.isLoading()
     ) {
       return;
@@ -201,7 +214,7 @@ export class LyricsAnalyzerPage {
     this.analyzerService
       .analyze({
         songName,
-        lyrics: { content },
+        lyrics: content,
         username,
       })
       .pipe(

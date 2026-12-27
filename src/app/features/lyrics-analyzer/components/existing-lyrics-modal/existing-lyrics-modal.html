@@ -1,4 +1,4 @@
-<div class="modal-backdrop">
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
   <div
     class="modal-dialog"
     role="dialog"
@@ -18,7 +18,7 @@
       <button type="button" class="btn btn-secondary" (click)="dismiss.emit()">
         {{ t().existingModal.cancel }}
       </button>
-      <button type="button" class="btn btn-primary" (click)="confirm.emit()">
+      <button #confirmButton type="button" class="btn btn-primary" (click)="confirm.emit()">
         {{ t().existingModal.confirm }}
       </button>
     </div>

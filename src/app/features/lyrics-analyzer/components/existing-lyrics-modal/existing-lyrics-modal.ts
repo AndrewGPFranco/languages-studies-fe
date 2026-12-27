@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { I18nService } from '../../../../core/services/i18n.service';
 
 @Component({
@@ -11,6 +11,7 @@ import { I18nService } from '../../../../core/services/i18n.service';
 })
 export class ExistingLyricsModal {
   private readonly i18n = inject(I18nService);
+  private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
 
   readonly songName = input.required<string>();
   readonly confirm = output<void>();
@@ -18,7 +19,19 @@ export class ExistingLyricsModal {
 
   protected readonly t = this.i18n.t;
 
+  constructor() {
+    afterNextRender(() => {
+      this.confirmButton()?.nativeElement.focus();
+    });
+  }
+
   protected onEscape(): void {
     this.dismiss.emit();
+  }
+
+  protected onBackdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.dismiss.emit();
+    }
   }
 }

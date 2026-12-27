@@ -37,7 +37,7 @@ describe('LyricsAnalyzerService', () => {
     service
       .analyze({
         songName: '  Butterfly Fly Away  ',
-        lyrics: { content: '  Butterfly, fly away  ' },
+        lyrics: '  Butterfly, fly away  ',
         username: '  andrew  ',
       })
       .subscribe((res) => {
@@ -48,7 +48,7 @@ describe('LyricsAnalyzerService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       songName: 'Butterfly Fly Away',
-      lyrics: { content: 'Butterfly, fly away' },
+      lyrics: 'Butterfly, fly away',
       username: 'andrew',
     });
     req.flush(mockResponse);
@@ -56,7 +56,7 @@ describe('LyricsAnalyzerService', () => {
     expect(result).toEqual(mockResponse);
   });
 
-  it('should GET /api/v1/lyrics/{songName} and parse JSON analysis string', () => {
+  it('should GET /api/v1/lyrics?songName=... and map JSON analysis response', () => {
     const mockAnalysis: LyricsAnalysisResponse = {
       blocos: [
         {
@@ -69,29 +69,36 @@ describe('LyricsAnalyzerService', () => {
     };
 
     let result: ExistingSongMatch | null | undefined;
-    service.findBySongName('Butterfly Fly Away').subscribe((res) => {
+    service.findBySongName('AC/DC - Back in Black').subscribe((res) => {
       result = res;
     });
 
-    const req = httpTesting.expectOne('/api/v1/lyrics/Butterfly%20Fly%20Away');
+    const req = httpTesting.expectOne(
+      (request) =>
+        request.url === '/api/v1/lyrics' &&
+        request.params.get('songName') === 'AC/DC - Back in Black',
+    );
     expect(req.request.method).toBe('GET');
-    req.flush(JSON.stringify(mockAnalysis));
+    req.flush(mockAnalysis);
 
     expect(result).toEqual({
-      songName: 'Butterfly Fly Away',
+      songName: 'AC/DC - Back in Black',
       rawText: 'Butterfly, fly away',
       analysis: mockAnalysis,
     });
   });
 
-  it('should return null when GET /api/v1/lyrics/{songName} returns null', () => {
+  it('should return null when GET /api/v1/lyrics returns 404 Not Found', () => {
     let result: ExistingSongMatch | null | undefined;
     service.findBySongName('Unknown Song').subscribe((res) => {
       result = res;
     });
 
-    const req = httpTesting.expectOne('/api/v1/lyrics/Unknown%20Song');
-    req.flush(null);
+    const req = httpTesting.expectOne(
+      (request) =>
+        request.url === '/api/v1/lyrics' && request.params.get('songName') === 'Unknown Song',
+    );
+    req.flush(null, { status: 404, statusText: 'Not Found' });
 
     expect(result).toBeNull();
   });

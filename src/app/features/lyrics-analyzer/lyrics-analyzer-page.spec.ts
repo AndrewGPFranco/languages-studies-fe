@@ -67,7 +67,7 @@ describe('LyricsAnalyzerPage', () => {
     const req = httpTesting.expectOne('/api/v1/lyrics/analyze');
     expect(req.request.body).toEqual({
       songName: 'Butterfly Fly Away',
-      lyrics: { content: 'Butterfly, fly away' },
+      lyrics: 'Butterfly, fly away',
       username: 'andrew',
     });
     req.flush({
@@ -160,20 +160,22 @@ describe('LyricsAnalyzerPage', () => {
 
       vi.advanceTimersByTime(450);
 
-      const req = httpTesting.expectOne('/api/v1/lyrics/Butterfly%20Fly%20Away');
-      expect(req.request.method).toBe('GET');
-      req.flush(
-        JSON.stringify({
-          blocos: [
-            {
-              original: 'Butterfly, fly away',
-              traducao: 'Borboleta, voe para longe',
-              expressao: 'Fly away',
-              dica_escuta: 'Flap T',
-            },
-          ],
-        }),
+      const req = httpTesting.expectOne(
+        (request) =>
+          request.url === '/api/v1/lyrics' &&
+          request.params.get('songName') === 'Butterfly Fly Away',
       );
+      expect(req.request.method).toBe('GET');
+      req.flush({
+        blocos: [
+          {
+            original: 'Butterfly, fly away',
+            traducao: 'Borboleta, voe para longe',
+            expressao: 'Fly away',
+            dica_escuta: 'Flap T',
+          },
+        ],
+      });
       fixture.detectChanges();
 
       const dialog = element.querySelector('[role="dialog"]');

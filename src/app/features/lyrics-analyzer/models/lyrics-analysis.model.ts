@@ -1,10 +1,6 @@
-export interface LyricsPayload {
-  content: string;
-}
-
 export interface InputLyricsAnalysisRequest {
   songName: string;
-  lyrics: LyricsPayload;
+  lyrics: string;
   username: string;
 }
 

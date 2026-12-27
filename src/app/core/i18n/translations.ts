@@ -135,7 +135,8 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       unreachable:
         'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.',
       serverError: 'Erro interno no servidor ao analisar a letra. Tente novamente em instantes.',
-      invalidLyrics: 'Preencha o nome da música (até 50 caracteres), o usuário e a letra.',
+      invalidLyrics:
+        'Preencha o nome da música (até 50 caracteres), o usuário (até 25 caracteres) e a letra.',
       generic: 'Não foi possível concluir a análise da letra. Tente novamente.',
     },
     existingModal: {
@@ -209,7 +210,8 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       unreachable:
         'Could not connect to the API. Make sure the backend is running at http://localhost:8080.',
       serverError: 'Internal server error while analyzing the lyrics. Please try again shortly.',
-      invalidLyrics: 'Please provide the song name (up to 50 characters), username, and lyrics.',
+      invalidLyrics:
+        'Please provide the song name (up to 50 characters), username (up to 25 characters), and lyrics.',
       generic: 'Could not complete the lyrics analysis. Please try again.',
     },
     existingModal: {
