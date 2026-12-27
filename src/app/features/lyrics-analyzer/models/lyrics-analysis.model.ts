@@ -1,3 +1,13 @@
+export interface LyricsPayload {
+  content: string;
+}
+
+export interface InputLyricsAnalysisRequest {
+  songName: string;
+  lyrics: LyricsPayload;
+  username: string;
+}
+
 export interface LyricsBlock {
   original: string;
   traducao: string;

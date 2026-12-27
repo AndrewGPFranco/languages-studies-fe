@@ -14,6 +14,10 @@ export interface Translations {
     lightLabel: string;
   };
   form: {
+    songNameLabel: string;
+    songNamePlaceholder: string;
+    usernameLabel: string;
+    usernamePlaceholder: string;
     label: string;
     placeholder: string;
     useExample: string;
@@ -75,6 +79,10 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       lightLabel: 'Claro',
     },
     form: {
+      songNameLabel: 'Nome da música',
+      songNamePlaceholder: 'Ex.: Butterfly Fly Away',
+      usernameLabel: 'Usuário',
+      usernamePlaceholder: 'Seu nome de usuário',
       label: 'Letra da música (em inglês)',
       placeholder: 'Cole aqui a letra ou um trecho da música em inglês...',
       useExample: 'Usar exemplo',
@@ -117,7 +125,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       unreachable:
         'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.',
       serverError: 'Erro interno no servidor ao analisar a letra. Tente novamente em instantes.',
-      invalidLyrics: 'A letra enviada é inválida ou está vazia.',
+      invalidLyrics: 'Preencha o nome da música (até 50 caracteres), o usuário e a letra.',
       generic: 'Não foi possível concluir a análise da letra. Tente novamente.',
     },
   },
@@ -136,6 +144,10 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       lightLabel: 'Light',
     },
     form: {
+      songNameLabel: 'Song name',
+      songNamePlaceholder: 'e.g. Butterfly Fly Away',
+      usernameLabel: 'Username',
+      usernamePlaceholder: 'Your username',
       label: 'Song lyrics (in English)',
       placeholder: 'Paste the full lyrics or an excerpt in English here...',
       useExample: 'Use example',
@@ -178,7 +190,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       unreachable:
         'Could not connect to the API. Make sure the backend is running at http://localhost:8080.',
       serverError: 'Internal server error while analyzing the lyrics. Please try again shortly.',
-      invalidLyrics: 'The submitted lyrics are invalid or empty.',
+      invalidLyrics: 'Please provide the song name (up to 50 characters), username, and lyrics.',
       generic: 'Could not complete the lyrics analysis. Please try again.',
     },
   },

@@ -29,22 +29,47 @@ describe('LyricsAnalyzerPage', () => {
     httpTesting.verify();
   });
 
-  it('should analyze lyrics and render returned stanza cards', async () => {
+  function fillForm(
+    element: HTMLElement,
+    values: { songName: string; username: string; lyrics: string },
+  ): void {
+    const songInput = element.querySelector<HTMLInputElement>('#song-name-input')!;
+    const userInput = element.querySelector<HTMLInputElement>('#username-input')!;
+    const textarea = element.querySelector<HTMLTextAreaElement>('#lyrics-input')!;
+
+    songInput.value = values.songName;
+    songInput.dispatchEvent(new Event('input'));
+
+    userInput.value = values.username;
+    userInput.dispatchEvent(new Event('input'));
+
+    textarea.value = values.lyrics;
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  it('should analyze lyrics with new DTO contract and render returned stanza cards', async () => {
     const fixture = TestBed.createComponent(LyricsAnalyzerPage);
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    const textarea = element.querySelector<HTMLTextAreaElement>('#lyrics-input')!;
     const form = element.querySelector<HTMLFormElement>('form')!;
 
-    textarea.value = 'Butterfly, fly away';
-    textarea.dispatchEvent(new Event('input'));
+    fillForm(element, {
+      songName: 'Butterfly Fly Away',
+      username: 'andrew',
+      lyrics: 'Butterfly, fly away',
+    });
     await fixture.whenStable();
 
     form.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
     const req = httpTesting.expectOne('/api/v1/lyrics/analyze');
+    expect(req.request.body).toEqual({
+      songName: 'Butterfly Fly Away',
+      lyrics: { content: 'Butterfly, fly away' },
+      username: 'andrew',
+    });
     req.flush({
       blocos: [
         {
@@ -57,6 +82,7 @@ describe('LyricsAnalyzerPage', () => {
     });
     await fixture.whenStable();
 
+    expect(element.textContent).toContain('Butterfly Fly Away');
     expect(element.textContent).toContain('1 estrofe analisada');
     expect(element.textContent).toContain('Butterfly, fly away');
     expect(element.textContent).toContain('Borboleta, voe para longe');
@@ -68,11 +94,13 @@ describe('LyricsAnalyzerPage', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    const textarea = element.querySelector<HTMLTextAreaElement>('#lyrics-input')!;
     const form = element.querySelector<HTMLFormElement>('form')!;
 
-    textarea.value = 'Hello world';
-    textarea.dispatchEvent(new Event('input'));
+    fillForm(element, {
+      songName: 'Test Song',
+      username: 'andrew',
+      lyrics: 'Hello world',
+    });
     await fixture.whenStable();
 
     form.dispatchEvent(new Event('submit'));

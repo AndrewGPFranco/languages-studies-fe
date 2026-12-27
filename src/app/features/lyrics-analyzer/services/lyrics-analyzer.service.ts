@@ -1,18 +1,25 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LyricsAnalysisResponse } from '../models/lyrics-analysis.model';
+import {
+  InputLyricsAnalysisRequest,
+  LyricsAnalysisResponse,
+} from '../models/lyrics-analysis.model';
 
 @Service()
 export class LyricsAnalyzerService {
   private readonly http = inject(HttpClient);
   private readonly endpoint = '/api/v1/lyrics/analyze';
 
-  analyze(lyrics: string): Observable<LyricsAnalysisResponse> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'text/plain; charset=utf-8',
-    });
+  analyze(input: InputLyricsAnalysisRequest): Observable<LyricsAnalysisResponse> {
+    const payload: InputLyricsAnalysisRequest = {
+      songName: input.songName.trim(),
+      lyrics: {
+        content: input.lyrics.content.trim(),
+      },
+      username: input.username.trim(),
+    };
 
-    return this.http.post<LyricsAnalysisResponse>(this.endpoint, lyrics.trim(), { headers });
+    return this.http.post<LyricsAnalysisResponse>(this.endpoint, payload);
   }
 }

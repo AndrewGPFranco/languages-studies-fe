@@ -21,7 +21,7 @@ describe('LyricsAnalyzerService', () => {
     httpTesting.verify();
   });
 
-  it('should POST trimmed lyrics to /api/v1/lyrics/analyze', () => {
+  it('should POST trimmed InputLyricsAnalysisRequest JSON to /api/v1/lyrics/analyze', () => {
     const mockResponse: LyricsAnalysisResponse = {
       blocos: [
         {
@@ -34,13 +34,23 @@ describe('LyricsAnalyzerService', () => {
     };
 
     let result: LyricsAnalysisResponse | undefined;
-    service.analyze('  Butterfly, fly away  ').subscribe((res) => {
-      result = res;
-    });
+    service
+      .analyze({
+        songName: '  Butterfly Fly Away  ',
+        lyrics: { content: '  Butterfly, fly away  ' },
+        username: '  andrew  ',
+      })
+      .subscribe((res) => {
+        result = res;
+      });
 
     const req = httpTesting.expectOne('/api/v1/lyrics/analyze');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toBe('Butterfly, fly away');
+    expect(req.request.body).toEqual({
+      songName: 'Butterfly Fly Away',
+      lyrics: { content: 'Butterfly, fly away' },
+      username: 'andrew',
+    });
     req.flush(mockResponse);
 
     expect(result).toEqual(mockResponse);

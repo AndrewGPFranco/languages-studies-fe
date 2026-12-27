@@ -92,6 +92,47 @@
     <main class="workspace">
       <section class="workbench" aria-labelledby="lyrics-form-heading">
         <form (submit)="analyze($event)" novalidate>
+          <div class="meta-fields">
+            <div class="field-group">
+              <div class="field-header-row">
+                <label for="song-name-input" class="field-label">
+                  {{ t().form.songNameLabel }}
+                </label>
+                <span class="meta-counter" aria-hidden="true">
+                  {{ songName().length }}/{{ songNameMaxLength }}
+                </span>
+              </div>
+              <input
+                id="song-name-input"
+                type="text"
+                class="text-input"
+                [attr.maxlength]="songNameMaxLength"
+                [placeholder]="t().form.songNamePlaceholder"
+                [value]="songName()"
+                [disabled]="isLoading()"
+                required
+                (input)="onSongNameInput($event)"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="username-input" class="field-label">
+                {{ t().form.usernameLabel }}
+              </label>
+              <input
+                id="username-input"
+                type="text"
+                class="text-input"
+                autocomplete="username"
+                [placeholder]="t().form.usernamePlaceholder"
+                [value]="username()"
+                [disabled]="isLoading()"
+                required
+                (input)="onUsernameInput($event)"
+              />
+            </div>
+          </div>
+
           <div class="workbench-header">
             <label id="lyrics-form-heading" for="lyrics-input" class="field-label">
               {{ t().form.label }}
@@ -109,10 +150,11 @@
           <textarea
             id="lyrics-input"
             class="lyrics-textarea"
-            rows="13"
+            rows="11"
             [placeholder]="t().form.placeholder"
             [value]="lyrics()"
             [disabled]="isLoading()"
+            required
             (input)="onLyricsInput($event)"
           ></textarea>
 
@@ -122,7 +164,7 @@
             </span>
 
             <div class="actions">
-              @if (lyrics() || hasResults()) {
+              @if (songName() || lyrics() || hasResults()) {
                 <button
                   type="button"
                   class="btn btn-secondary"
@@ -169,10 +211,20 @@
           </div>
         } @else if (hasResults()) {
           <div class="reader-header">
-            <h2 class="reader-title">
-              {{ blocks().length }}
-              {{ blocks().length === 1 ? t().results.stanzaSingular : t().results.stanzaPlural }}
-            </h2>
+            <div class="reader-heading">
+              @if (analyzedSongName()) {
+                <h2 class="reader-title">{{ analyzedSongName() }}</h2>
+                <span class="reader-count">
+                  {{ blocks().length }}
+                  {{ blocks().length === 1 ? t().results.stanzaSingular : t().results.stanzaPlural }}
+                </span>
+              } @else {
+                <h2 class="reader-title">
+                  {{ blocks().length }}
+                  {{ blocks().length === 1 ? t().results.stanzaSingular : t().results.stanzaPlural }}
+                </h2>
+              }
+            </div>
             <button
               type="button"
               class="btn btn-secondary btn-sm"
