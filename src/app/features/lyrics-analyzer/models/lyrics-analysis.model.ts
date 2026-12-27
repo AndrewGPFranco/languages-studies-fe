@@ -18,3 +18,9 @@ export interface LyricsBlock {
 export interface LyricsAnalysisResponse {
   blocos: LyricsBlock[];
 }
+
+export interface ExistingSongMatch {
+  songName: string;
+  rawText: string;
+  analysis: LyricsAnalysisResponse | null;
+}

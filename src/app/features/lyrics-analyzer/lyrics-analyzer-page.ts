@@ -2,30 +2,33 @@ import { DOCUMENT, NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  finalize,
+  map,
+  of,
+  Subject,
+  switchMap,
+} from 'rxjs';
 import { AppLocale, Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { ExistingLyricsModal } from './components/existing-lyrics-modal/existing-lyrics-modal';
 import { LyricsBlockCard } from './components/lyrics-block-card/lyrics-block-card';
-import { LyricsBlock } from './models/lyrics-analysis.model';
+import { ExistingSongMatch, LyricsBlock } from './models/lyrics-analysis.model';
 import { LyricsAnalyzerService } from './services/lyrics-analyzer.service';
 
 type ErrorKey = keyof Translations['errors'];
 
 const USERNAME_STORAGE_KEY = 'languages-studies:username';
 const SONG_NAME_MAX_LENGTH = 50;
-const EXAMPLE_SONG_NAME = 'Butterfly Fly Away';
-const EXAMPLE_LYRICS = `Butterfly, fly away (butterfly, fly away)
-Got your wings, now you can't stay
-Take those dreams and make them all come true
-
-Butterfly, fly away (butterfly, fly away)
-We've been waiting for this day
-All along you've known just what to do`;
+const SONG_LOOKUP_DEBOUNCE_MS = 450;
 
 @Component({
   selector: 'app-lyrics-analyzer-page',
-  imports: [LyricsBlockCard, NgOptimizedImage],
+  imports: [ExistingLyricsModal, LyricsBlockCard, NgOptimizedImage],
   templateUrl: './lyrics-analyzer-page.html',
   styleUrl: './lyrics-analyzer-page.css',
 })
@@ -36,6 +39,9 @@ export class LyricsAnalyzerPage {
   protected readonly themeService = inject(ThemeService);
   protected readonly i18n = inject(I18nService);
 
+  private readonly songNameLookup$ = new Subject<string>();
+  private dismissedSongName: string | null = null;
+
   protected readonly t = this.i18n.t;
   protected readonly songNameMaxLength = SONG_NAME_MAX_LENGTH;
   protected readonly songName = signal('');
@@ -43,9 +49,12 @@ export class LyricsAnalyzerPage {
   protected readonly lyrics = signal('');
   protected readonly analyzedSongName = signal('');
   protected readonly blocks = signal<LyricsBlock[]>([]);
+  protected readonly existingSongMatch = signal<ExistingSongMatch | null>(null);
   protected readonly isLoading = signal(false);
   protected readonly errorKey = signal<ErrorKey | null>(null);
   protected readonly showAllTranslations = signal(true);
+  protected readonly isReaderExpanded = signal(false);
+  protected readonly isUsingDatabaseSong = signal(false);
 
   protected readonly errorMessage = computed(() => {
     const key = this.errorKey();
@@ -65,6 +74,29 @@ export class LyricsAnalyzerPage {
   protected readonly hasResults = computed(() => this.blocks().length > 0);
   protected readonly characterCount = computed(() => this.lyrics().length);
 
+  constructor() {
+    this.songNameLookup$
+      .pipe(
+        map((name) => name.trim()),
+        debounceTime(SONG_LOOKUP_DEBOUNCE_MS),
+        distinctUntilChanged(),
+        switchMap((name) => {
+          if (name.length < 2) {
+            return of(null);
+          }
+          return this.analyzerService.findBySongName(name).pipe(catchError(() => of(null)));
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((match) => {
+        if (match && match.songName.toLowerCase() !== this.dismissedSongName) {
+          this.existingSongMatch.set(match);
+        } else if (!match) {
+          this.existingSongMatch.set(null);
+        }
+      });
+  }
+
   protected setLocale(locale: AppLocale): void {
     this.i18n.setLocale(locale);
   }
@@ -76,6 +108,11 @@ export class LyricsAnalyzerPage {
   protected onSongNameInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.songName.set(target.value);
+    this.isUsingDatabaseSong.set(false);
+    if (target.value.trim().toLowerCase() !== this.dismissedSongName) {
+      this.dismissedSongName = null;
+    }
+    this.songNameLookup$.next(target.value);
     this.clearError();
   }
 
@@ -92,14 +129,31 @@ export class LyricsAnalyzerPage {
     this.clearError();
   }
 
-  protected loadExample(): void {
-    this.songName.set(EXAMPLE_SONG_NAME);
-    this.lyrics.set(EXAMPLE_LYRICS);
-    if (!this.username().trim()) {
-      this.username.set('demo');
-      this.saveUsername('demo');
+  protected acceptExistingSong(): void {
+    const match = this.existingSongMatch();
+    if (!match) {
+      return;
     }
+
+    this.dismissedSongName = match.songName.toLowerCase();
+    this.existingSongMatch.set(null);
+    this.isUsingDatabaseSong.set(true);
+    this.lyrics.set(match.rawText);
+
+    if (match.analysis) {
+      this.blocks.set(match.analysis.blocos);
+      this.analyzedSongName.set(match.songName);
+    }
+
     this.clearError();
+  }
+
+  protected dismissExistingSong(): void {
+    const match = this.existingSongMatch();
+    if (match) {
+      this.dismissedSongName = match.songName.toLowerCase();
+    }
+    this.existingSongMatch.set(null);
   }
 
   protected clear(): void {
@@ -107,11 +161,20 @@ export class LyricsAnalyzerPage {
     this.lyrics.set('');
     this.analyzedSongName.set('');
     this.blocks.set([]);
+    this.existingSongMatch.set(null);
+    this.isReaderExpanded.set(false);
+    this.isUsingDatabaseSong.set(false);
+    this.dismissedSongName = null;
+    this.songNameLookup$.next('');
     this.clearError();
   }
 
   protected toggleAllTranslations(): void {
     this.showAllTranslations.update((visible) => !visible);
+  }
+
+  protected toggleReaderExpanded(): void {
+    this.isReaderExpanded.update((expanded) => !expanded);
   }
 
   protected analyze(event: Event): void {
@@ -121,7 +184,13 @@ export class LyricsAnalyzerPage {
     const username = this.username().trim();
     const content = this.lyrics().trim();
 
-    if (!songName || songName.length > SONG_NAME_MAX_LENGTH || !username || !content || this.isLoading()) {
+    if (
+      !songName ||
+      songName.length > SONG_NAME_MAX_LENGTH ||
+      !username ||
+      !content ||
+      this.isLoading()
+    ) {
       return;
     }
 

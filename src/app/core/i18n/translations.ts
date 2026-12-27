@@ -20,7 +20,6 @@ export interface Translations {
     usernamePlaceholder: string;
     label: string;
     placeholder: string;
-    useExample: string;
     characters: string;
     clear: string;
     analyze: string;
@@ -40,6 +39,8 @@ export interface Translations {
     stanzaPlural: string;
     hideAllTranslations: string;
     showAllTranslations: string;
+    expandReader: string;
+    chooseAnotherSong: string;
   };
   card: {
     stanzaPrefix: string;
@@ -60,6 +61,14 @@ export interface Translations {
     serverError: string;
     invalidLyrics: string;
     generic: string;
+  };
+  existingModal: {
+    eyebrow: string;
+    title: string;
+    descriptionPrefix: string;
+    descriptionSuffix: string;
+    confirm: string;
+    cancel: string;
   };
 }
 
@@ -85,7 +94,6 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       usernamePlaceholder: 'Seu nome de usuário',
       label: 'Letra da música (em inglês)',
       placeholder: 'Cole aqui a letra ou um trecho da música em inglês...',
-      useExample: 'Usar exemplo',
       characters: 'caracteres',
       clear: 'Limpar',
       analyze: 'Analisar letra',
@@ -106,6 +114,8 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       stanzaPlural: 'estrofes analisadas',
       hideAllTranslations: 'Ocultar todas as traduções',
       showAllTranslations: 'Mostrar todas as traduções',
+      expandReader: 'Maximizar leitura',
+      chooseAnotherSong: 'Escolher outra música',
     },
     card: {
       stanzaPrefix: 'Estrofe',
@@ -127,6 +137,14 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       serverError: 'Erro interno no servidor ao analisar a letra. Tente novamente em instantes.',
       invalidLyrics: 'Preencha o nome da música (até 50 caracteres), o usuário e a letra.',
       generic: 'Não foi possível concluir a análise da letra. Tente novamente.',
+    },
+    existingModal: {
+      eyebrow: 'Encontrado na base',
+      title: 'Música já disponível na base de dados',
+      descriptionPrefix: 'Encontramos a letra de',
+      descriptionSuffix: 'em nossa base de dados. Gostaria de utilizá-la agora?',
+      confirm: 'Sim, utilizar',
+      cancel: 'Não, obrigado',
     },
   },
   en: {
@@ -150,7 +168,6 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       usernamePlaceholder: 'Your username',
       label: 'Song lyrics (in English)',
       placeholder: 'Paste the full lyrics or an excerpt in English here...',
-      useExample: 'Use example',
       characters: 'characters',
       clear: 'Clear',
       analyze: 'Analyze lyrics',
@@ -171,6 +188,8 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       stanzaPlural: 'stanzas analyzed',
       hideAllTranslations: 'Hide all translations',
       showAllTranslations: 'Show all translations',
+      expandReader: 'Maximize reading',
+      chooseAnotherSong: 'Choose another song',
     },
     card: {
       stanzaPrefix: 'Stanza',
@@ -192,6 +211,14 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       serverError: 'Internal server error while analyzing the lyrics. Please try again shortly.',
       invalidLyrics: 'Please provide the song name (up to 50 characters), username, and lyrics.',
       generic: 'Could not complete the lyrics analysis. Please try again.',
+    },
+    existingModal: {
+      eyebrow: 'Found in database',
+      title: 'Song already available in our database',
+      descriptionPrefix: 'We found the lyrics for',
+      descriptionSuffix: 'in our database. Would you like to use it now?',
+      confirm: 'Yes, use it',
+      cancel: 'No, thanks',
     },
   },
 };

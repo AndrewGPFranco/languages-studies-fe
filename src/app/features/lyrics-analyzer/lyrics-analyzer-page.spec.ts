@@ -145,4 +145,68 @@ describe('LyricsAnalyzerPage', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark');
     expect(theme.isDark()).toBe(true);
   });
+
+  it('should query existing lyrics by songName and open confirmation modal when found', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement as HTMLElement;
+      const songInput = element.querySelector<HTMLInputElement>('#song-name-input')!;
+
+      songInput.value = 'Butterfly Fly Away';
+      songInput.dispatchEvent(new Event('input'));
+
+      vi.advanceTimersByTime(450);
+
+      const req = httpTesting.expectOne('/api/v1/lyrics/Butterfly%20Fly%20Away');
+      expect(req.request.method).toBe('GET');
+      req.flush(
+        JSON.stringify({
+          blocos: [
+            {
+              original: 'Butterfly, fly away',
+              traducao: 'Borboleta, voe para longe',
+              expressao: 'Fly away',
+              dica_escuta: 'Flap T',
+            },
+          ],
+        }),
+      );
+      fixture.detectChanges();
+
+      const dialog = element.querySelector('[role="dialog"]');
+      expect(dialog).toBeTruthy();
+      expect(dialog?.textContent).toContain('Butterfly Fly Away');
+
+      const confirmButton = dialog!.querySelector<HTMLButtonElement>('.btn-primary')!;
+      confirmButton.click();
+      fixture.detectChanges();
+
+      expect(element.querySelector('[role="dialog"]')).toBeNull();
+      expect(element.querySelector('#username-input')).toBeNull();
+      expect(element.textContent).toContain('1 estrofe analisada');
+      expect(element.textContent).toContain('Borboleta, voe para longe');
+
+      const expandButton = Array.from(
+        element.querySelectorAll<HTMLButtonElement>('.reader-actions button'),
+      ).find((btn) => btn.textContent?.includes('Maximizar leitura'))!;
+      expandButton.click();
+      fixture.detectChanges();
+
+      expect(element.querySelector('.workbench')).toBeNull();
+      expect(element.querySelector('.workspace')?.classList.contains('reader-expanded')).toBe(true);
+
+      const restoreButton = Array.from(
+        element.querySelectorAll<HTMLButtonElement>('.reader-actions button'),
+      ).find((btn) => btn.textContent?.includes('Escolher outra música'))!;
+      restoreButton.click();
+      fixture.detectChanges();
+
+      expect(element.querySelector('.workbench')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

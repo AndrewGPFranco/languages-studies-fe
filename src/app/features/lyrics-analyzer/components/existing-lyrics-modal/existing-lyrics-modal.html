@@ -1,0 +1,26 @@
+<div class="modal-backdrop">
+  <div
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="existing-lyrics-title"
+    aria-describedby="existing-lyrics-desc"
+  >
+    <p class="modal-eyebrow">{{ t().existingModal.eyebrow }}</p>
+    <h2 id="existing-lyrics-title" class="modal-title">{{ t().existingModal.title }}</h2>
+    <p id="existing-lyrics-desc" class="modal-description">
+      {{ t().existingModal.descriptionPrefix }}
+      <strong class="song-highlight">“{{ songName() }}”</strong>
+      {{ t().existingModal.descriptionSuffix }}
+    </p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="dismiss.emit()">
+        {{ t().existingModal.cancel }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="confirm.emit()">
+        {{ t().existingModal.confirm }}
+      </button>
+    </div>
+  </div>
+</div>
