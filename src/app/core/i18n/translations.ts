@@ -13,6 +13,21 @@ export interface Translations {
     darkLabel: string;
     lightLabel: string;
   };
+  nav: {
+    ariaLabel: string;
+    home: string;
+    lyricsAnalyzer: string;
+  };
+  home: {
+    title: string;
+    subtitle: string;
+    toolsHeading: string;
+    lyricsCard: {
+      title: string;
+      description: string;
+      cta: string;
+    };
+  };
   form: {
     songNameLabel: string;
     songNamePlaceholder: string;
@@ -74,7 +89,7 @@ export interface Translations {
 
 export const TRANSLATIONS: Record<AppLocale, Translations> = {
   'pt-BR': {
-    pageTitle: 'Languages Studies — Análise de Letras',
+    pageTitle: 'Languages Studies',
     brandName: 'Languages Studies',
     logoAlt: 'Logo Languages Studies',
     heroTitle: 'Análise de Letras para Listening',
@@ -86,6 +101,23 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       switchToLight: 'Ativar modo claro',
       darkLabel: 'Escuro',
       lightLabel: 'Claro',
+    },
+    nav: {
+      ariaLabel: 'Navegação principal',
+      home: 'Início',
+      lyricsAnalyzer: 'Análise de Letras',
+    },
+    home: {
+      title: 'Estude idiomas na prática',
+      subtitle:
+        'Escolha uma ferramenta abaixo para começar a praticar vocabulário, compreensão e listening.',
+      toolsHeading: 'Ferramentas disponíveis',
+      lyricsCard: {
+        title: 'Análise de Letras',
+        description:
+          'Cole a letra de uma música em inglês para ver a tradução natural por estrofe, expressões úteis e dicas de pronúncia e escuta.',
+        cta: 'Abrir análise de letras',
+      },
     },
     form: {
       songNameLabel: 'Nome da música',
@@ -149,7 +181,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
     },
   },
   en: {
-    pageTitle: 'Languages Studies — Lyrics Analyzer',
+    pageTitle: 'Languages Studies',
     brandName: 'Languages Studies',
     logoAlt: 'Languages Studies logo',
     heroTitle: 'Lyrics Analyzer for Listening',
@@ -161,6 +193,23 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       switchToLight: 'Enable light mode',
       darkLabel: 'Dark',
       lightLabel: 'Light',
+    },
+    nav: {
+      ariaLabel: 'Main navigation',
+      home: 'Home',
+      lyricsAnalyzer: 'Lyrics Analyzer',
+    },
+    home: {
+      title: 'Practice languages with real context',
+      subtitle:
+        'Choose a tool below to start practicing vocabulary, comprehension, and listening.',
+      toolsHeading: 'Available tools',
+      lyricsCard: {
+        title: 'Lyrics Analyzer',
+        description:
+          'Paste English song lyrics to get stanza-by-stanza translations, useful expressions, and pronunciation and listening tips.',
+        cta: 'Open lyrics analyzer',
+      },
     },
     form: {
       songNameLabel: 'Song name',

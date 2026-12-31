@@ -1,4 +1,4 @@
-import { DOCUMENT, NgOptimizedImage } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,9 +14,8 @@ import {
   switchMap,
   timer,
 } from 'rxjs';
-import { AppLocale, Translations } from '../../core/i18n/translations';
+import { Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
-import { ThemeService } from '../../core/services/theme.service';
 import { ExistingLyricsModal } from './components/existing-lyrics-modal/existing-lyrics-modal';
 import { LyricsBlockCard } from './components/lyrics-block-card/lyrics-block-card';
 import { ExistingSongMatch, LyricsBlock } from './models/lyrics-analysis.model';
@@ -32,7 +31,7 @@ const SONG_LOOKUP_DEBOUNCE_MS = 450;
 
 @Component({
   selector: 'app-lyrics-analyzer-page',
-  imports: [ExistingLyricsModal, LyricsBlockCard, NgOptimizedImage],
+  imports: [ExistingLyricsModal, LyricsBlockCard],
   templateUrl: './lyrics-analyzer-page.html',
   styleUrl: './lyrics-analyzer-page.css',
 })
@@ -40,7 +39,6 @@ export class LyricsAnalyzerPage {
   private readonly document = inject(DOCUMENT);
   private readonly analyzerService = inject(LyricsAnalyzerService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly themeService = inject(ThemeService);
   protected readonly i18n = inject(I18nService);
 
   private readonly songNameLookup$ = new Subject<string>();
@@ -105,14 +103,6 @@ export class LyricsAnalyzerPage {
           this.existingSongMatch.set(null);
         }
       });
-  }
-
-  protected setLocale(locale: AppLocale): void {
-    this.i18n.setLocale(locale);
-  }
-
-  protected toggleTheme(): void {
-    this.themeService.toggle();
   }
 
   protected onSongNameInput(event: Event): void {

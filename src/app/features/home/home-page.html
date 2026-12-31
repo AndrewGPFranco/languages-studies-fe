@@ -1,0 +1,52 @@
+<div class="page">
+  <section class="hero">
+    <h1 class="title">{{ t().home.title }}</h1>
+    <p class="subtitle">{{ t().home.subtitle }}</p>
+  </section>
+
+  <section class="tools-section" aria-labelledby="tools-heading">
+    <h2 id="tools-heading" class="section-heading">{{ t().home.toolsHeading }}</h2>
+
+    <div class="tools-grid">
+      <a routerLink="/lyrics" class="tool-card">
+        <div class="tool-card-top">
+          <span class="tool-icon-wrap" aria-hidden="true">
+            <svg
+              class="tool-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </span>
+          <h3 class="tool-title">{{ t().home.lyricsCard.title }}</h3>
+        </div>
+
+        <p class="tool-description">{{ t().home.lyricsCard.description }}</p>
+
+        <span class="tool-cta">
+          {{ t().home.lyricsCard.cta }}
+          <svg
+            class="cta-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </span>
+      </a>
+    </div>
+  </section>
+</div>
