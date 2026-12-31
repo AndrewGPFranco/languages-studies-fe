@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import {
   catchError,
   debounce,
@@ -16,6 +17,11 @@ import {
 } from 'rxjs';
 import { Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
+import {
+  CreateCardFromLyricsModal,
+  LyricsCardCreatedEvent,
+  LyricsCardDraft,
+} from './components/create-card-from-lyrics-modal/create-card-from-lyrics-modal';
 import { ExistingLyricsModal } from './components/existing-lyrics-modal/existing-lyrics-modal';
 import { LyricsBlockCard } from './components/lyrics-block-card/lyrics-block-card';
 import { ExistingSongMatch, LyricsBlock } from './models/lyrics-analysis.model';
@@ -28,10 +34,11 @@ const SONG_NAME_MAX_LENGTH = 50;
 const USERNAME_MAX_LENGTH = 25;
 const LYRICS_MAX_LENGTH = 10_000;
 const SONG_LOOKUP_DEBOUNCE_MS = 450;
+const TOAST_DURATION_MS = 5000;
 
 @Component({
   selector: 'app-lyrics-analyzer-page',
-  imports: [ExistingLyricsModal, LyricsBlockCard],
+  imports: [CreateCardFromLyricsModal, ExistingLyricsModal, LyricsBlockCard, RouterLink],
   templateUrl: './lyrics-analyzer-page.html',
   styleUrl: './lyrics-analyzer-page.css',
 })
@@ -43,6 +50,7 @@ export class LyricsAnalyzerPage {
 
   private readonly songNameLookup$ = new Subject<string>();
   private dismissedSongName: string | null = null;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly t = this.i18n.t;
   protected readonly songNameMaxLength = SONG_NAME_MAX_LENGTH;
@@ -59,6 +67,8 @@ export class LyricsAnalyzerPage {
   protected readonly showAllTranslations = signal(true);
   protected readonly isReaderExpanded = signal(false);
   protected readonly isUsingDatabaseSong = signal(false);
+  protected readonly cardDraft = signal<LyricsCardDraft | null>(null);
+  protected readonly cardCreatedMessage = signal<string | null>(null);
 
   protected readonly errorMessage = computed(() => {
     const key = this.errorKey();
@@ -103,6 +113,8 @@ export class LyricsAnalyzerPage {
           this.existingSongMatch.set(null);
         }
       });
+
+    this.destroyRef.onDestroy(() => this.clearToastTimer());
   }
 
   protected onSongNameInput(event: Event): void {
@@ -176,6 +188,45 @@ export class LyricsAnalyzerPage {
 
   protected toggleReaderExpanded(): void {
     this.isReaderExpanded.update((expanded) => !expanded);
+  }
+
+  protected openCreateCardModal(draft: LyricsCardDraft): void {
+    this.cardCreatedMessage.set(null);
+    this.cardDraft.set(draft);
+  }
+
+  protected closeCreateCardModal(): void {
+    this.cardDraft.set(null);
+  }
+
+  protected onCardCreated(event: LyricsCardCreatedEvent): void {
+    this.cardDraft.set(null);
+    this.cardCreatedMessage.set(event.message);
+    this.scheduleToastDismiss();
+    if (event.username) {
+      this.username.set(event.username);
+      this.saveUsername(event.username);
+    }
+  }
+
+  protected dismissCardCreatedNotice(): void {
+    this.clearToastTimer();
+    this.cardCreatedMessage.set(null);
+  }
+
+  private scheduleToastDismiss(): void {
+    this.clearToastTimer();
+    this.toastTimer = setTimeout(() => {
+      this.toastTimer = null;
+      this.cardCreatedMessage.set(null);
+    }, TOAST_DURATION_MS);
+  }
+
+  private clearToastTimer(): void {
+    if (this.toastTimer !== null) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
   }
 
   protected analyze(event: Event): void {

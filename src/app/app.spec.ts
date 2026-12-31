@@ -33,7 +33,7 @@ describe('App', () => {
     );
 
     expect(fixture.componentInstance).toBeTruthy();
-    expect(navLinks).toEqual(['/', '/lyrics']);
+    expect(navLinks).toEqual(['/', '/lyrics', '/memory-cards']);
   });
 
   it('should switch interface language to English', async () => {

@@ -5,20 +5,51 @@
       <span class="stanza-label">{{ t().card.stanzaPrefix }}</span>
     </div>
 
-    <button
-      type="button"
-      class="toggle-btn"
-      [attr.aria-expanded]="translationVisible()"
-      (click)="toggleTranslation()"
-    >
-      {{ translationVisible() ? t().card.hideTranslation : t().card.showTranslation }}
-    </button>
+    <div class="stanza-actions">
+      <button
+        type="button"
+        class="card-action-btn"
+        (mousedown)="$event.preventDefault()"
+        (click)="openCreateCardFromStanza()"
+      >
+        <svg
+          class="action-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M12 9v6M9 12h6" />
+        </svg>
+        <span>{{ t().card.createCard }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="toggle-btn"
+        [attr.aria-expanded]="translationVisible()"
+        (click)="toggleTranslation()"
+      >
+        {{ translationVisible() ? t().card.hideTranslation : t().card.showTranslation }}
+      </button>
+    </div>
   </header>
 
   <div class="lyrics-grid" [class.single-column]="!translationVisible()">
     <section class="lyrics-column" [attr.aria-label]="t().card.originalAriaLabel">
       <h3 class="column-label">{{ t().card.originalLabel }}</h3>
-      <p class="lyrics-text original">{{ block().original }}</p>
+      <p
+        #originalTextEl
+        class="lyrics-text original"
+        (mousedown)="onTextMouseDown()"
+        (keyup)="onTextKeyUp()"
+      >
+        {{ block().original }}
+      </p>
     </section>
 
     @if (translationVisible()) {
@@ -27,10 +58,33 @@
         [attr.aria-label]="t().card.translationAriaLabel"
       >
         <h3 class="column-label">{{ t().card.translationLabel }}</h3>
-        <p class="lyrics-text translation">{{ block().traducao }}</p>
+        <p
+          #translationTextEl
+          class="lyrics-text translation"
+          (mousedown)="onTextMouseDown()"
+          (keyup)="onTextKeyUp()"
+        >
+          {{ block().traducao }}
+        </p>
       </section>
     }
   </div>
+
+  @if (selectedExcerpt()) {
+    <div class="selection-bar" role="region" [attr.aria-label]="t().card.selectionHint">
+      <span class="selection-preview">
+        <strong>{{ t().card.selectionHint }}:</strong> “{{ selectionPreview() }}”
+      </span>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        (mousedown)="$event.preventDefault()"
+        (click)="openCreateCardFromSelection()"
+      >
+        {{ t().card.createCardFromSelection }}
+      </button>
+    </div>
+  }
 
   <div class="notes-grid">
     @if (block().expressao) {

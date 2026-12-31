@@ -18,16 +18,20 @@ describe('HomePage', () => {
     i18n.setLocale('pt-BR');
   });
 
-  it('should render home intro and link to lyrics analyzer', async () => {
+  it('should render home intro and links to available tools', async () => {
     const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    const cardLink = element.querySelector<HTMLAnchorElement>('a.tool-card');
+    const cardLinks = Array.from(element.querySelectorAll<HTMLAnchorElement>('a.tool-card'));
 
     expect(element.querySelector('h1')?.textContent).toContain('Estude idiomas na prática');
-    expect(cardLink?.getAttribute('href')).toBe('/lyrics');
-    expect(cardLink?.textContent).toContain('Análise de Letras');
+    expect(cardLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '/lyrics',
+      '/memory-cards',
+    ]);
+    expect(cardLinks[0]?.textContent).toContain('Análise de Letras');
+    expect(cardLinks[1]?.textContent).toContain('Cards de Memória');
   });
 
   it('should reflect English translations when locale changes', async () => {

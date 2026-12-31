@@ -17,6 +17,7 @@ export interface Translations {
     ariaLabel: string;
     home: string;
     lyricsAnalyzer: string;
+    memoryCards: string;
   };
   home: {
     title: string;
@@ -26,6 +27,80 @@ export interface Translations {
       title: string;
       description: string;
       cta: string;
+    };
+    memoryCardsCard: {
+      title: string;
+      description: string;
+      cta: string;
+    };
+  };
+  memoryCards: {
+    title: string;
+    subtitle: string;
+    form: {
+      heading: string;
+      usernameLabel: string;
+      usernamePlaceholder: string;
+      languageLabel: string;
+      languageEnglish: string;
+      languagePortuguese: string;
+      originalTextLabel: string;
+      originalTextPlaceholder: string;
+      translatedTextLabel: string;
+      translatedTextPlaceholder: string;
+      forStudiesLabel: string;
+      forStudiesHint: string;
+      clear: string;
+      submit: string;
+      submitting: string;
+    };
+    preview: {
+      heading: string;
+      originalLabel: string;
+      translatedLabel: string;
+      originalPlaceholder: string;
+      translatedPlaceholder: string;
+      forStudiesBadge: string;
+      savedOnlyBadge: string;
+    };
+    list: {
+      regionLabel: string;
+      heading: string;
+      cardSingular: string;
+      cardPlural: string;
+      hideTranslation: string;
+      showTranslation: string;
+      hideAllTranslations: string;
+      showAllTranslations: string;
+      refresh: string;
+      loadingTitle: string;
+      loadingSubtitle: string;
+      sourceForm: string;
+      sourceLyrics: string;
+      testsLabel: string;
+      correctLabel: string;
+      errorsLabel: string;
+      pageLabel: string;
+      pageSizeLabel: string;
+      previousPage: string;
+      nextPage: string;
+      emptyPageTitle: string;
+      emptyPageSubtitle: string;
+      backToPreviousPage: string;
+    };
+    empty: {
+      title: string;
+      subtitle: string;
+    };
+    feedback: {
+      savedFallback: string;
+    };
+    errors: {
+      unreachable: string;
+      serverError: string;
+      invalidCard: string;
+      generic: string;
+      loadFailed: string;
     };
   };
   form: {
@@ -61,6 +136,9 @@ export interface Translations {
     stanzaPrefix: string;
     hideTranslation: string;
     showTranslation: string;
+    createCard: string;
+    createCardFromSelection: string;
+    selectionHint: string;
     originalLabel: string;
     originalAriaLabel: string;
     translationLabel: string;
@@ -69,6 +147,14 @@ export interface Translations {
     expressionsAriaLabel: string;
     listeningTipTitle: string;
     listeningTipAriaLabel: string;
+  };
+  createCardModal: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    cancel: string;
+    viewCardsLink: string;
+    dismissNotice: string;
   };
   errors: {
     emptyBlocks: string;
@@ -106,6 +192,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       ariaLabel: 'Navegação principal',
       home: 'Início',
       lyricsAnalyzer: 'Análise de Letras',
+      memoryCards: 'Cards de Memória',
     },
     home: {
       title: 'Estude idiomas na prática',
@@ -117,6 +204,85 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
         description:
           'Cole a letra de uma música em inglês para ver a tradução natural por estrofe, expressões úteis e dicas de pronúncia e escuta.',
         cta: 'Abrir análise de letras',
+      },
+      memoryCardsCard: {
+        title: 'Cards de Memória',
+        description:
+          'Crie cards personalizados com frases ou palavras e suas traduções para montar sua fila de estudos e revisão.',
+        cta: 'Criar cards de memória',
+      },
+    },
+    memoryCards: {
+      title: 'Cards de Memória',
+      subtitle:
+        'Cadastre palavras, expressões ou frases com tradução para reforçar sua memorização e construir sua base de estudos.',
+      form: {
+        heading: 'Novo card de memória',
+        usernameLabel: 'Usuário',
+        usernamePlaceholder: 'Seu nome de usuário',
+        languageLabel: 'Idioma original',
+        languageEnglish: 'Inglês',
+        languagePortuguese: 'Português',
+        originalTextLabel: 'Texto original',
+        originalTextPlaceholder: 'Ex.: Break a leg! / Como você está?',
+        translatedTextLabel: 'Texto traduzido',
+        translatedTextPlaceholder: 'Ex.: Boa sorte! / How are you?',
+        forStudiesLabel: 'Incluir na fila de estudos',
+        forStudiesHint: 'Cards marcados ficam disponíveis para sessões futuras de revisão.',
+        clear: 'Limpar',
+        submit: 'Salvar card',
+        submitting: 'Salvando...',
+      },
+      preview: {
+        heading: 'Pré-visualização do card',
+        originalLabel: 'Original',
+        translatedLabel: 'Tradução',
+        originalPlaceholder: 'Digite o texto original ao lado...',
+        translatedPlaceholder: 'Digite a tradução ao lado...',
+        forStudiesBadge: 'Para estudos',
+        savedOnlyBadge: 'Apenas salvo',
+      },
+      list: {
+        regionLabel: 'Pré-visualização e lista de cards salvos',
+        heading: 'Cards salvos',
+        cardSingular: 'card nesta página',
+        cardPlural: 'cards nesta página',
+        hideTranslation: 'Ocultar tradução',
+        showTranslation: 'Mostrar tradução',
+        hideAllTranslations: 'Ocultar traduções',
+        showAllTranslations: 'Mostrar traduções',
+        refresh: 'Atualizar',
+        loadingTitle: 'Carregando cards de memória...',
+        loadingSubtitle: 'Buscando seus cards salvos no servidor.',
+        sourceForm: 'Formulário',
+        sourceLyrics: 'Letra de música',
+        testsLabel: 'Testes',
+        correctLabel: 'Acertos',
+        errorsLabel: 'Erros',
+        pageLabel: 'Página',
+        pageSizeLabel: 'Por página',
+        previousPage: 'Anterior',
+        nextPage: 'Próxima',
+        emptyPageTitle: 'Nenhum card nesta página',
+        emptyPageSubtitle: 'Você chegou ao fim da lista de cards salvos.',
+        backToPreviousPage: 'Voltar para página anterior',
+      },
+      empty: {
+        title: 'Nenhum card cadastrado ainda',
+        subtitle:
+          'Preencha o texto original e a tradução ao lado para visualizar o card em tempo real e salvá-lo na sua base de estudos.',
+      },
+      feedback: {
+        savedFallback: 'Card de memória salvo com sucesso.',
+      },
+      errors: {
+        unreachable:
+          'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.',
+        serverError: 'Erro interno no servidor ao salvar o card. Tente novamente em instantes.',
+        invalidCard:
+          'Verifique os campos: usuário (até 25 caracteres), texto original e tradução (até 500 caracteres cada).',
+        generic: 'Não foi possível salvar o card de memória. Tente novamente.',
+        loadFailed: 'Não foi possível carregar os cards salvos. Tente novamente.',
       },
     },
     form: {
@@ -153,6 +319,9 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       stanzaPrefix: 'Estrofe',
       hideTranslation: 'Ocultar tradução',
       showTranslation: 'Mostrar tradução',
+      createCard: 'Criar card',
+      createCardFromSelection: 'Criar card do trecho',
+      selectionHint: 'Trecho selecionado',
       originalLabel: 'Original (EN)',
       originalAriaLabel: 'Original em inglês',
       translationLabel: 'Tradução (PT-BR)',
@@ -161,6 +330,14 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       expressionsAriaLabel: 'Expressões e vocabulário',
       listeningTipTitle: 'Dica de Listening',
       listeningTipAriaLabel: 'Dica de listening',
+    },
+    createCardModal: {
+      eyebrow: 'Card a partir da letra',
+      title: 'Criar card de memória',
+      subtitle: 'Ajuste o trecho original e a tradução antes de salvar na sua base de estudos.',
+      cancel: 'Cancelar',
+      viewCardsLink: 'Ver meus cards',
+      dismissNotice: 'Fechar aviso',
     },
     errors: {
       emptyBlocks: 'A API não retornou blocos de análise para esta letra.',
@@ -198,6 +375,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       ariaLabel: 'Main navigation',
       home: 'Home',
       lyricsAnalyzer: 'Lyrics Analyzer',
+      memoryCards: 'Memory Cards',
     },
     home: {
       title: 'Practice languages with real context',
@@ -209,6 +387,85 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
         description:
           'Paste English song lyrics to get stanza-by-stanza translations, useful expressions, and pronunciation and listening tips.',
         cta: 'Open lyrics analyzer',
+      },
+      memoryCardsCard: {
+        title: 'Memory Cards',
+        description:
+          'Create custom flashcards with phrases or vocabulary and their translations to build your study and review queue.',
+        cta: 'Create memory cards',
+      },
+    },
+    memoryCards: {
+      title: 'Memory Cards',
+      subtitle:
+        'Save words, expressions, or sentences with their translations to strengthen retention and grow your study deck.',
+      form: {
+        heading: 'New memory card',
+        usernameLabel: 'Username',
+        usernamePlaceholder: 'Your username',
+        languageLabel: 'Original language',
+        languageEnglish: 'English',
+        languagePortuguese: 'Portuguese',
+        originalTextLabel: 'Original text',
+        originalTextPlaceholder: 'e.g. Break a leg! / Como você está?',
+        translatedTextLabel: 'Translated text',
+        translatedTextPlaceholder: 'e.g. Good luck! / How are you?',
+        forStudiesLabel: 'Include in study queue',
+        forStudiesHint: 'Checked cards will be included in upcoming review sessions.',
+        clear: 'Clear',
+        submit: 'Save card',
+        submitting: 'Saving...',
+      },
+      preview: {
+        heading: 'Card preview',
+        originalLabel: 'Original',
+        translatedLabel: 'Translation',
+        originalPlaceholder: 'Type the original text on the left...',
+        translatedPlaceholder: 'Type the translation on the left...',
+        forStudiesBadge: 'For studies',
+        savedOnlyBadge: 'Saved only',
+      },
+      list: {
+        regionLabel: 'Card preview and saved cards list',
+        heading: 'Saved cards',
+        cardSingular: 'card on this page',
+        cardPlural: 'cards on this page',
+        hideTranslation: 'Hide translation',
+        showTranslation: 'Show translation',
+        hideAllTranslations: 'Hide translations',
+        showAllTranslations: 'Show translations',
+        refresh: 'Refresh',
+        loadingTitle: 'Loading memory cards...',
+        loadingSubtitle: 'Fetching your saved cards from the server.',
+        sourceForm: 'Form',
+        sourceLyrics: 'Song lyrics',
+        testsLabel: 'Tests',
+        correctLabel: 'Correct',
+        errorsLabel: 'Errors',
+        pageLabel: 'Page',
+        pageSizeLabel: 'Per page',
+        previousPage: 'Previous',
+        nextPage: 'Next',
+        emptyPageTitle: 'No cards on this page',
+        emptyPageSubtitle: 'You have reached the end of your saved cards.',
+        backToPreviousPage: 'Back to previous page',
+      },
+      empty: {
+        title: 'No cards saved yet',
+        subtitle:
+          'Fill in the original text and translation on the left to preview your flashcard in real time and save it to your study deck.',
+      },
+      feedback: {
+        savedFallback: 'Memory card saved successfully.',
+      },
+      errors: {
+        unreachable:
+          'Could not connect to the API. Make sure the backend is running at http://localhost:8080.',
+        serverError: 'Internal server error while saving the card. Please try again shortly.',
+        invalidCard:
+          'Please check the fields: username (up to 25 characters), original text and translation (up to 500 characters each).',
+        generic: 'Could not save the memory card. Please try again.',
+        loadFailed: 'Could not load saved memory cards. Please try again.',
       },
     },
     form: {
@@ -245,6 +502,9 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       stanzaPrefix: 'Stanza',
       hideTranslation: 'Hide translation',
       showTranslation: 'Show translation',
+      createCard: 'Create card',
+      createCardFromSelection: 'Create card from selection',
+      selectionHint: 'Selected excerpt',
       originalLabel: 'Original (EN)',
       originalAriaLabel: 'Original in English',
       translationLabel: 'Translation (PT-BR)',
@@ -253,6 +513,14 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       expressionsAriaLabel: 'Expressions and vocabulary',
       listeningTipTitle: 'Listening Tip',
       listeningTipAriaLabel: 'Listening tip',
+    },
+    createCardModal: {
+      eyebrow: 'Card from lyrics',
+      title: 'Create memory card',
+      subtitle: 'Adjust the original excerpt and translation before saving to your study deck.',
+      cancel: 'Cancel',
+      viewCardsLink: 'View my cards',
+      dismissNotice: 'Dismiss notice',
     },
     errors: {
       emptyBlocks: 'The API did not return any analysis blocks for these lyrics.',

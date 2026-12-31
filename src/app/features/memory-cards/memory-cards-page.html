@@ -1,0 +1,367 @@
+<div class="page">
+  <section class="page-intro">
+    <h1 class="title">{{ t().memoryCards.title }}</h1>
+    <p class="subtitle">{{ t().memoryCards.subtitle }}</p>
+  </section>
+
+  <main class="workspace">
+    <section class="workbench" aria-labelledby="memory-card-form-heading">
+      <h2 id="memory-card-form-heading" class="workbench-title">
+        {{ t().memoryCards.form.heading }}
+      </h2>
+
+      <form class="card-form" (submit)="submit($event)" novalidate>
+        <div class="field-group">
+          <div class="field-header-row">
+            <label for="card-username-input" class="field-label">
+              {{ t().memoryCards.form.usernameLabel }}
+            </label>
+            <span class="meta-counter" aria-hidden="true">
+              {{ username().length }}/{{ usernameMaxLength }}
+            </span>
+          </div>
+          <input
+            id="card-username-input"
+            type="text"
+            class="text-input"
+            autocomplete="username"
+            [attr.maxlength]="usernameMaxLength"
+            [placeholder]="t().memoryCards.form.usernamePlaceholder"
+            [value]="username()"
+            [disabled]="isSubmitting()"
+            required
+            (input)="onUsernameInput($event)"
+          />
+        </div>
+
+        <div class="field-group">
+          <span id="card-language-label" class="field-label">
+            {{ t().memoryCards.form.languageLabel }}
+          </span>
+          <div class="language-segment" role="group" aria-labelledby="card-language-label">
+            <button
+              type="button"
+              class="segment-btn"
+              [class.active]="language() === 'ENGLISH'"
+              [attr.aria-pressed]="language() === 'ENGLISH'"
+              [disabled]="isSubmitting()"
+              (click)="setLanguage('ENGLISH')"
+            >
+              {{ t().memoryCards.form.languageEnglish }}
+            </button>
+            <button
+              type="button"
+              class="segment-btn"
+              [class.active]="language() === 'PORTUGUESE'"
+              [attr.aria-pressed]="language() === 'PORTUGUESE'"
+              [disabled]="isSubmitting()"
+              (click)="setLanguage('PORTUGUESE')"
+            >
+              {{ t().memoryCards.form.languagePortuguese }}
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-header-row">
+            <label for="card-original-input" class="field-label">
+              {{ t().memoryCards.form.originalTextLabel }}
+            </label>
+            <span class="meta-counter" aria-hidden="true">
+              {{ originalText().length }}/{{ textMaxLength }}
+            </span>
+          </div>
+          <textarea
+            id="card-original-input"
+            class="text-input card-textarea"
+            rows="4"
+            [attr.maxlength]="textMaxLength"
+            [placeholder]="t().memoryCards.form.originalTextPlaceholder"
+            [value]="originalText()"
+            [disabled]="isSubmitting()"
+            required
+            (input)="onOriginalTextInput($event)"
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field-header-row">
+            <label for="card-translated-input" class="field-label">
+              {{ t().memoryCards.form.translatedTextLabel }}
+            </label>
+            <span class="meta-counter" aria-hidden="true">
+              {{ translatedText().length }}/{{ textMaxLength }}
+            </span>
+          </div>
+          <textarea
+            id="card-translated-input"
+            class="text-input card-textarea"
+            rows="4"
+            [attr.maxlength]="textMaxLength"
+            [placeholder]="t().memoryCards.form.translatedTextPlaceholder"
+            [value]="translatedText()"
+            [disabled]="isSubmitting()"
+            required
+            (input)="onTranslatedTextInput($event)"
+          ></textarea>
+        </div>
+
+        <label class="checkbox-row" for="card-for-studies-input">
+          <input
+            id="card-for-studies-input"
+            type="checkbox"
+            class="checkbox-input"
+            [checked]="forStudies()"
+            [disabled]="isSubmitting()"
+            (change)="onForStudiesChange($event)"
+          />
+          <span class="checkbox-copy">
+            <span class="checkbox-label">{{ t().memoryCards.form.forStudiesLabel }}</span>
+            <span class="checkbox-hint">{{ t().memoryCards.form.forStudiesHint }}</span>
+          </span>
+        </label>
+
+        <div class="form-footer">
+          @if (hasDraft()) {
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="isSubmitting()"
+              (click)="clear()"
+            >
+              {{ t().memoryCards.form.clear }}
+            </button>
+          }
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!canSubmit()"
+            [attr.aria-busy]="isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              <span class="spinner" aria-hidden="true"></span>
+              {{ t().memoryCards.form.submitting }}
+            } @else {
+              {{ t().memoryCards.form.submit }}
+            }
+          </button>
+        </div>
+      </form>
+
+      @if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">
+          {{ error }}
+        </div>
+      }
+    </section>
+
+    <section
+      class="deck-panel"
+      aria-live="polite"
+      [attr.aria-label]="t().memoryCards.list.regionLabel"
+    >
+      @if (hasDraft()) {
+        <div class="panel-block">
+          <div class="panel-header">
+            <h2 class="panel-title">{{ t().memoryCards.preview.heading }}</h2>
+          </div>
+
+          <article class="memory-card preview-card">
+            <div class="card-meta">
+              <span class="badge badge-lang">{{ languageLabel(language()) }}</span>
+              <span
+                class="badge"
+                [class.badge-study]="forStudies()"
+                [class.badge-muted]="!forStudies()"
+              >
+                {{
+                  forStudies()
+                    ? t().memoryCards.preview.forStudiesBadge
+                    : t().memoryCards.preview.savedOnlyBadge
+                }}
+              </span>
+            </div>
+
+            <div class="card-columns">
+              <div class="card-side">
+                <span class="side-label">{{ t().memoryCards.preview.originalLabel }}</span>
+                <p class="side-text" [class.side-placeholder]="!originalText().trim()">
+                  {{ originalText().trim() || t().memoryCards.preview.originalPlaceholder }}
+                </p>
+              </div>
+
+              <div class="card-side card-side-translation">
+                <span class="side-label">{{ t().memoryCards.preview.translatedLabel }}</span>
+                <p class="side-text" [class.side-placeholder]="!translatedText().trim()">
+                  {{ translatedText().trim() || t().memoryCards.preview.translatedPlaceholder }}
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      }
+
+      <div class="panel-block">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <h2 class="panel-title">{{ t().memoryCards.list.heading }}</h2>
+            @if (hasCards()) {
+              <span class="panel-count">
+                {{ cards().length }}
+                {{
+                  cards().length === 1
+                    ? t().memoryCards.list.cardSingular
+                    : t().memoryCards.list.cardPlural
+                }}
+              </span>
+            }
+          </div>
+
+          <div class="panel-actions">
+            @if (hasCards()) {
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="toggleAllTranslations()"
+              >
+                {{
+                  showAllTranslations()
+                    ? t().memoryCards.list.hideAllTranslations
+                    : t().memoryCards.list.showAllTranslations
+                }}
+              </button>
+            }
+
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="isLoadingCards()"
+              (click)="refreshCards()"
+            >
+              {{ t().memoryCards.list.refresh }}
+            </button>
+          </div>
+        </div>
+
+        @if (loadErrorMessage(); as loadError) {
+          <div class="error-banner" role="alert">
+            {{ loadError }}
+          </div>
+        }
+
+        @if (isLoadingCards() && !hasCards()) {
+          <div class="status-card">
+            <p class="status-title">{{ t().memoryCards.list.loadingTitle }}</p>
+            <p class="status-subtitle">{{ t().memoryCards.list.loadingSubtitle }}</p>
+          </div>
+        } @else if (hasCards()) {
+          <div class="cards-list">
+            @for (card of cards(); track card.id) {
+              <app-memory-card-item
+                [card]="card"
+                [translationHidden]="isTranslationHidden(card.id)"
+                (toggleTranslation)="toggleCardTranslation($event)"
+              />
+            }
+          </div>
+
+          <nav class="pagination-bar" [attr.aria-label]="t().memoryCards.list.pageLabel">
+            <label class="page-size-control" for="cards-page-size">
+              <span>{{ t().memoryCards.list.pageSizeLabel }}</span>
+              <select
+                id="cards-page-size"
+                class="page-size-select"
+                [value]="pageSize()"
+                [disabled]="isLoadingCards()"
+                (change)="onPageSizeChange($event)"
+              >
+                @for (size of pageSizeOptions; track size) {
+                  <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+                }
+              </select>
+            </label>
+
+            <div class="pagination-controls">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="!canGoPrevious()"
+                (click)="previousPage()"
+              >
+                {{ t().memoryCards.list.previousPage }}
+              </button>
+              <span class="page-indicator">
+                {{ t().memoryCards.list.pageLabel }} {{ currentPage() + 1 }}
+              </span>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                [disabled]="!canGoNext()"
+                (click)="nextPage()"
+              >
+                {{ t().memoryCards.list.nextPage }}
+              </button>
+            </div>
+          </nav>
+        } @else if (currentPage() > 0) {
+          <div class="status-card">
+            <p class="status-title">{{ t().memoryCards.list.emptyPageTitle }}</p>
+            <p class="status-subtitle">{{ t().memoryCards.list.emptyPageSubtitle }}</p>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="previousPage()">
+              {{ t().memoryCards.list.backToPreviousPage }}
+            </button>
+          </div>
+        } @else {
+          <div class="status-card">
+            <svg
+              class="empty-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M7 9h10" />
+              <path d="M7 13h6" />
+            </svg>
+            <p class="status-title">{{ t().memoryCards.empty.title }}</p>
+            <p class="status-subtitle">{{ t().memoryCards.empty.subtitle }}</p>
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+</div>
+
+@if (successMessage(); as message) {
+  <div class="toast-banner success-banner" role="status" aria-live="polite">
+    <svg
+      class="toast-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+    <div class="toast-content">
+      <span>{{ message }}</span>
+    </div>
+    <button
+      type="button"
+      class="toast-dismiss"
+      [attr.aria-label]="t().createCardModal.dismissNotice"
+      (click)="dismissSuccessNotice()"
+    >
+      ×
+    </button>
+  </div>
+}

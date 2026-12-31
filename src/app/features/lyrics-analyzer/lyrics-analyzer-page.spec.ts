@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { I18nService } from '../../core/services/i18n.service';
 import { LyricsAnalyzerPage } from './lyrics-analyzer-page';
 
@@ -13,7 +14,7 @@ describe('LyricsAnalyzerPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [LyricsAnalyzerPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     httpTesting = TestBed.inject(HttpTestingController);
@@ -180,6 +181,105 @@ describe('LyricsAnalyzerPage', () => {
       fixture.detectChanges();
 
       expect(element.querySelector('.workbench')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('should create a memory card with sourceCard LYRICS from a selected excerpt', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+      fixture.detectChanges();
+
+      const element = fixture.nativeElement as HTMLElement;
+      const form = element.querySelector<HTMLFormElement>('form')!;
+
+      fillForm(element, {
+        songName: 'Butterfly Fly Away',
+        username: 'andrew',
+        lyrics: 'Butterfly, fly away',
+      });
+      fixture.detectChanges();
+
+      form.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      httpTesting.expectOne('/api/v1/lyrics/analyze').flush({
+        blocos: [
+          {
+            original: 'Butterfly, fly away',
+            traducao: 'Borboleta, voe para longe',
+            expressao: 'Fly away',
+            dica_escuta: 'Flap T',
+          },
+        ],
+      });
+      fixture.detectChanges();
+
+      const originalParagraph = element.querySelector<HTMLElement>('.lyrics-text.original')!;
+      const textNode = originalParagraph.firstChild!;
+      const rawText = textNode.textContent ?? '';
+      const startOffset = rawText.indexOf('fly away');
+      const range = document.createRange();
+      range.setStart(textNode, startOffset);
+      range.setEnd(textNode, startOffset + 'fly away'.length);
+
+      originalParagraph.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      document.dispatchEvent(new Event('selectionchange'));
+      fixture.detectChanges();
+
+      // Should not render selection bar while pointer is still dragging
+      expect(element.querySelector('.selection-bar')).toBeNull();
+
+      document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      vi.advanceTimersByTime(250);
+      fixture.detectChanges();
+
+      const selectionBar = element.querySelector('.selection-bar');
+      expect(selectionBar?.textContent).toContain('fly away');
+
+      const createFromSelectionBtn =
+        selectionBar!.querySelector<HTMLButtonElement>('button.btn-primary')!;
+      createFromSelectionBtn.click();
+      fixture.detectChanges();
+
+      const modal = element.querySelector('[role="dialog"]')!;
+      expect(modal).toBeTruthy();
+
+      const originalModalInput = modal.querySelector<HTMLTextAreaElement>('#lyrics-card-original')!;
+      const translatedModalInput =
+        modal.querySelector<HTMLTextAreaElement>('#lyrics-card-translated')!;
+      expect(originalModalInput.value).toBe('fly away');
+      expect(translatedModalInput.value).toBe('Borboleta, voe para longe');
+
+      translatedModalInput.value = 'voe para longe';
+      translatedModalInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      modal.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      const cardReq = httpTesting.expectOne('/api/v1/memory-card');
+      expect(cardReq.request.method).toBe('POST');
+      expect(cardReq.request.body).toEqual({
+        originalText: 'fly away',
+        translatedText: 'voe para longe',
+        language: 'ENGLISH',
+        sourceCard: 'LYRICS',
+        forStudies: true,
+        username: 'andrew',
+      });
+      cardReq.flush('Card de memória salvo.');
+      fixture.detectChanges();
+
+      expect(element.querySelector('[role="dialog"]')).toBeNull();
+      expect(element.querySelector('.card-created-banner')?.textContent).toContain(
+        'Card de memória salvo.',
+      );
     } finally {
       vi.useRealTimers();
     }

@@ -1,0 +1,54 @@
+<article class="memory-card">
+  <div class="card-top-bar">
+    <div class="card-meta">
+      <span class="badge badge-lang">{{ languageLabel() }}</span>
+      <span class="badge badge-muted">{{ sourceLabel() }}</span>
+      <span
+        class="badge"
+        [class.badge-study]="card().forStudies"
+        [class.badge-muted]="!card().forStudies"
+      >
+        {{
+          card().forStudies
+            ? t().memoryCards.preview.forStudiesBadge
+            : t().memoryCards.preview.savedOnlyBadge
+        }}
+      </span>
+    </div>
+
+    <button
+      type="button"
+      class="text-btn"
+      (click)="toggleTranslation.emit(card().id)"
+    >
+      {{
+        translationHidden()
+          ? t().memoryCards.list.showTranslation
+          : t().memoryCards.list.hideTranslation
+      }}
+    </button>
+  </div>
+
+  <div class="card-columns" [class.single-column]="translationHidden()">
+    <div class="card-side">
+      <span class="side-label">{{ t().memoryCards.preview.originalLabel }}</span>
+      <p class="side-text">{{ card().originalText }}</p>
+    </div>
+
+    @if (!translationHidden()) {
+      <div class="card-side card-side-translation">
+        <span class="side-label">{{ t().memoryCards.preview.translatedLabel }}</span>
+        <p class="side-text">{{ card().translatedText }}</p>
+      </div>
+    }
+  </div>
+
+  <div class="card-stats">
+    <span>{{ t().memoryCards.list.testsLabel }}: {{ card().amountTests }}</span>
+    <span>{{ t().memoryCards.list.correctLabel }}: {{ card().amountCorrect }}</span>
+    <span>{{ t().memoryCards.list.errorsLabel }}: {{ card().amountErrors }}</span>
+    @if (formattedDate(); as date) {
+      <span class="card-date">{{ date }}</span>
+    }
+  </div>
+</article>

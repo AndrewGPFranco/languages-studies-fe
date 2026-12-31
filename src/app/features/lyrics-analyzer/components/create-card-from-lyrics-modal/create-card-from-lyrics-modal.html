@@ -1,0 +1,153 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="create-lyrics-card-title"
+    aria-describedby="create-lyrics-card-desc"
+  >
+    <p class="modal-eyebrow">{{ t().createCardModal.eyebrow }}</p>
+    <h2 id="create-lyrics-card-title" class="modal-title">{{ t().createCardModal.title }}</h2>
+    <p id="create-lyrics-card-desc" class="modal-description">{{ t().createCardModal.subtitle }}</p>
+
+    <form class="modal-form" (submit)="submit($event)" novalidate>
+      <div class="field-group">
+        <div class="field-header-row">
+          <label for="lyrics-card-original" class="field-label">
+            {{ t().memoryCards.form.originalTextLabel }}
+          </label>
+          <span class="meta-counter" aria-hidden="true">
+            {{ originalText().length }}/{{ textMaxLength }}
+          </span>
+        </div>
+        <textarea
+          #originalInput
+          id="lyrics-card-original"
+          class="text-input modal-textarea"
+          rows="3"
+          [attr.maxlength]="textMaxLength"
+          [value]="originalText()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onOriginalInput($event)"
+        ></textarea>
+      </div>
+
+      <div class="field-group">
+        <div class="field-header-row">
+          <label for="lyrics-card-translated" class="field-label">
+            {{ t().memoryCards.form.translatedTextLabel }}
+          </label>
+          <span class="meta-counter" aria-hidden="true">
+            {{ translatedText().length }}/{{ textMaxLength }}
+          </span>
+        </div>
+        <textarea
+          id="lyrics-card-translated"
+          class="text-input modal-textarea"
+          rows="3"
+          [attr.maxlength]="textMaxLength"
+          [value]="translatedText()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onTranslatedInput($event)"
+        ></textarea>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <div class="field-header-row">
+            <label for="lyrics-card-username" class="field-label">
+              {{ t().memoryCards.form.usernameLabel }}
+            </label>
+            <span class="meta-counter" aria-hidden="true">
+              {{ username().length }}/{{ usernameMaxLength }}
+            </span>
+          </div>
+          <input
+            id="lyrics-card-username"
+            type="text"
+            class="text-input"
+            autocomplete="username"
+            [attr.maxlength]="usernameMaxLength"
+            [placeholder]="t().memoryCards.form.usernamePlaceholder"
+            [value]="username()"
+            [disabled]="isSubmitting()"
+            required
+            (input)="onUsernameInput($event)"
+          />
+        </div>
+
+        <div class="field-group">
+          <span id="lyrics-card-lang-label" class="field-label">
+            {{ t().memoryCards.form.languageLabel }}
+          </span>
+          <div class="language-segment" role="group" aria-labelledby="lyrics-card-lang-label">
+            <button
+              type="button"
+              class="segment-btn"
+              [class.active]="language() === 'ENGLISH'"
+              [attr.aria-pressed]="language() === 'ENGLISH'"
+              [disabled]="isSubmitting()"
+              (click)="setLanguage('ENGLISH')"
+            >
+              {{ t().memoryCards.form.languageEnglish }}
+            </button>
+            <button
+              type="button"
+              class="segment-btn"
+              [class.active]="language() === 'PORTUGUESE'"
+              [attr.aria-pressed]="language() === 'PORTUGUESE'"
+              [disabled]="isSubmitting()"
+              (click)="setLanguage('PORTUGUESE')"
+            >
+              {{ t().memoryCards.form.languagePortuguese }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <label class="checkbox-row" for="lyrics-card-studies">
+        <input
+          id="lyrics-card-studies"
+          type="checkbox"
+          class="checkbox-input"
+          [checked]="forStudies()"
+          [disabled]="isSubmitting()"
+          (change)="onForStudiesChange($event)"
+        />
+        <span class="checkbox-label">{{ t().memoryCards.form.forStudiesLabel }}</span>
+      </label>
+
+      @if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">
+          {{ error }}
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="isSubmitting()"
+          (click)="dismiss.emit()"
+        >
+          {{ t().createCardModal.cancel }}
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!canSubmit()"
+          [attr.aria-busy]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            {{ t().memoryCards.form.submitting }}
+          } @else {
+            {{ t().memoryCards.form.submit }}
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

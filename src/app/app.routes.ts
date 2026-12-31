@@ -8,9 +8,12 @@ export const routes: Routes = [
   {
     path: 'lyrics',
     loadComponent: () =>
-      import('./features/lyrics-analyzer/lyrics-analyzer-page').then(
-        (m) => m.LyricsAnalyzerPage,
-      ),
+      import('./features/lyrics-analyzer/lyrics-analyzer-page').then((m) => m.LyricsAnalyzerPage),
+  },
+  {
+    path: 'memory-cards',
+    loadComponent: () =>
+      import('./features/memory-cards/memory-cards-page').then((m) => m.MemoryCardsPage),
   },
   {
     path: '**',
