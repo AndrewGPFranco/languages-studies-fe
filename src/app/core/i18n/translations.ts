@@ -194,6 +194,10 @@ export interface Translations {
     cancel: string;
     viewCardsLink: string;
     dismissNotice: string;
+    translating: string;
+    translateWithAi: string;
+    translationError: string;
+    retryTranslation: string;
   };
   errors: {
     emptyBlocks: string;
@@ -201,6 +205,18 @@ export interface Translations {
     serverError: string;
     invalidLyrics: string;
     generic: string;
+  };
+  savedLyrics: {
+    heading: string;
+    subtitle: string;
+    refresh: string;
+    loading: string;
+    empty: string;
+    emptyPage: string;
+    loadError: string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: string;
   };
   existingModal: {
     eyebrow: string;
@@ -418,6 +434,10 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       cancel: 'Cancelar',
       viewCardsLink: 'Ver meus cards',
       dismissNotice: 'Fechar aviso',
+      translating: 'Traduzindo trecho com IA...',
+      translateWithAi: 'Traduzir com IA',
+      translationError: 'Não foi possível traduzir automaticamente. Você pode tentar novamente ou digitar a tradução.',
+      retryTranslation: 'Tentar traduzir novamente',
     },
     errors: {
       emptyBlocks: 'A API não retornou blocos de análise para esta letra.',
@@ -427,6 +447,18 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       invalidLyrics:
         'Preencha o nome da música (até 50 caracteres), o usuário (até 25 caracteres) e a letra.',
       generic: 'Não foi possível concluir a análise da letra. Tente novamente.',
+    },
+    savedLyrics: {
+      heading: 'Letras já traduzidas',
+      subtitle: 'Clique em uma música para abrir a análise salva.',
+      refresh: 'Atualizar',
+      loading: 'Carregando letras...',
+      empty: 'Nenhuma letra traduzida encontrada na base.',
+      emptyPage: 'Nenhuma letra nesta página.',
+      loadError: 'Não foi possível carregar as letras salvas.',
+      previousPage: 'Anterior',
+      nextPage: 'Próxima',
+      pageLabel: 'Página',
     },
     existingModal: {
       eyebrow: 'Encontrado na base',
@@ -642,6 +674,10 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       cancel: 'Cancel',
       viewCardsLink: 'View my cards',
       dismissNotice: 'Dismiss notice',
+      translating: 'Translating excerpt with AI...',
+      translateWithAi: 'Translate with AI',
+      translationError: 'Could not translate automatically. You can retry or type the translation manually.',
+      retryTranslation: 'Retry translation',
     },
     errors: {
       emptyBlocks: 'The API did not return any analysis blocks for these lyrics.',
@@ -651,6 +687,18 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       invalidLyrics:
         'Please provide the song name (up to 50 characters), username (up to 25 characters), and lyrics.',
       generic: 'Could not complete the lyrics analysis. Please try again.',
+    },
+    savedLyrics: {
+      heading: 'Translated lyrics',
+      subtitle: 'Click a song to open its saved analysis.',
+      refresh: 'Refresh',
+      loading: 'Loading lyrics...',
+      empty: 'No translated lyrics found in the database.',
+      emptyPage: 'No lyrics on this page.',
+      loadError: 'Could not load saved lyrics.',
+      previousPage: 'Previous',
+      nextPage: 'Next',
+      pageLabel: 'Page',
     },
     existingModal: {
       eyebrow: 'Found in database',

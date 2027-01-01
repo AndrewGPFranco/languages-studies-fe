@@ -37,6 +37,23 @@ export class LyricsAnalyzerService {
     );
   }
 
+  translateExcerpt(excerpt: string): Observable<string> {
+    const params = new HttpParams().set('excertpt', excerpt.trim());
+
+    return this.http.get(`${this.baseUrl}/translate-excerpt`, {
+      params,
+      responseType: 'text',
+    });
+  }
+
+  getTranslatedLyrics(pageSize: number, currentPage: number): Observable<string[]> {
+    const params = new HttpParams()
+      .set('pageSize', String(pageSize))
+      .set('currentPage', String(currentPage));
+
+    return this.http.get<string[]>(`${this.baseUrl}/get-lyrics`, { params });
+  }
+
   private parseExistingResponse(
     songName: string,
     response: LyricsAnalysisResponse | null | undefined,

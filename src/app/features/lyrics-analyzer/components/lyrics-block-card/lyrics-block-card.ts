@@ -123,11 +123,13 @@ export class LyricsBlockCard {
       selected.source === 'original'
         ? {
             originalText: selected.text,
-            translatedText: this.block().traducao,
+            translatedText: '',
+            needsTranslation: true,
           }
         : {
             originalText: this.block().original,
             translatedText: selected.text,
+            needsTranslation: false,
           };
 
     this.clearSelectionTimer();

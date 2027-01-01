@@ -43,9 +43,15 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.workbench {
+.workbench-column {
   position: sticky;
   top: 4.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.workbench {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -177,7 +183,7 @@
     grid-template-columns: 1fr;
   }
 
-  .workbench {
+  .workbench-column {
     position: static;
   }
 }

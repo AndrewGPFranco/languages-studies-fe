@@ -8,6 +8,7 @@ import {
   inject,
   input,
   linkedSignal,
+  OnInit,
   output,
   signal,
   viewChild,
@@ -18,6 +19,7 @@ import { Translations } from '../../../../core/i18n/translations';
 import { I18nService } from '../../../../core/services/i18n.service';
 import { LanguageType } from '../../../memory-cards/models/memory-card.model';
 import { MemoryCardService } from '../../../memory-cards/services/memory-card.service';
+import { LyricsAnalyzerService } from '../../services/lyrics-analyzer.service';
 
 type MemoryCardErrorKey = keyof Translations['memoryCards']['errors'];
 
@@ -27,6 +29,7 @@ const USERNAME_MAX_LENGTH = 25;
 export interface LyricsCardDraft {
   originalText: string;
   translatedText: string;
+  needsTranslation?: boolean;
 }
 
 export interface LyricsCardCreatedEvent {
@@ -42,9 +45,10 @@ export interface LyricsCardCreatedEvent {
     '(document:keydown.escape)': 'onEscape()',
   },
 })
-export class CreateCardFromLyricsModal {
+export class CreateCardFromLyricsModal implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly memoryCardService = inject(MemoryCardService);
+  private readonly lyricsAnalyzerService = inject(LyricsAnalyzerService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly originalInput = viewChild<ElementRef<HTMLTextAreaElement>>('originalInput');
 
@@ -69,12 +73,18 @@ export class CreateCardFromLyricsModal {
   protected readonly language = signal<LanguageType>('ENGLISH');
   protected readonly forStudies = signal(true);
   protected readonly isSubmitting = signal(false);
+  protected readonly isTranslating = signal(false);
+  protected readonly translationFailed = signal(false);
   protected readonly errorKey = signal<MemoryCardErrorKey | null>(null);
 
   protected readonly errorMessage = computed(() => {
     const key = this.errorKey();
     return key ? this.t().memoryCards.errors[key] : null;
   });
+
+  protected readonly canTranslate = computed(
+    () => !this.isTranslating() && !this.isSubmitting() && this.originalText().trim().length > 0,
+  );
 
   protected readonly canSubmit = computed(() => {
     const user = this.username().trim();
@@ -83,6 +93,7 @@ export class CreateCardFromLyricsModal {
 
     return (
       !this.isSubmitting() &&
+      !this.isTranslating() &&
       user.length > 0 &&
       user.length <= USERNAME_MAX_LENGTH &&
       original.length > 0 &&
@@ -96,6 +107,38 @@ export class CreateCardFromLyricsModal {
     afterNextRender(() => {
       this.originalInput()?.nativeElement.focus();
     });
+  }
+
+  ngOnInit(): void {
+    if (this.draft().needsTranslation && this.originalText().trim()) {
+      this.requestTranslation();
+    }
+  }
+
+  protected requestTranslation(): void {
+    const excerpt = this.originalText().trim();
+    if (!excerpt || this.isTranslating() || this.isSubmitting()) {
+      return;
+    }
+
+    this.isTranslating.set(true);
+    this.translationFailed.set(false);
+    this.errorKey.set(null);
+
+    this.lyricsAnalyzerService
+      .translateExcerpt(excerpt)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isTranslating.set(false)),
+      )
+      .subscribe({
+        next: (translated) => {
+          this.translatedText.set((translated ?? '').trim().slice(0, TEXT_MAX_LENGTH));
+        },
+        error: () => {
+          this.translationFailed.set(true);
+        },
+      });
   }
 
   protected onEscape(): void {
@@ -117,6 +160,7 @@ export class CreateCardFromLyricsModal {
 
   protected onTranslatedInput(event: Event): void {
     this.translatedText.set((event.target as HTMLTextAreaElement).value);
+    this.translationFailed.set(false);
     this.errorKey.set(null);
   }
 
@@ -144,6 +188,7 @@ export class CreateCardFromLyricsModal {
 
     if (
       this.isSubmitting() ||
+      this.isTranslating() ||
       !username ||
       username.length > USERNAME_MAX_LENGTH ||
       !originalText ||

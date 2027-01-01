@@ -1,0 +1,83 @@
+<section class="saved-card" aria-labelledby="saved-lyrics-heading">
+  <div class="saved-header">
+    <div>
+      <h2 id="saved-lyrics-heading" class="saved-title">{{ t().savedLyrics.heading }}</h2>
+      <p class="saved-subtitle">{{ t().savedLyrics.subtitle }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="text-btn"
+      [disabled]="isLoading()"
+      (click)="refresh()"
+    >
+      {{ t().savedLyrics.refresh }}
+    </button>
+  </div>
+
+  @if (hasError()) {
+    <p class="saved-error" role="alert">{{ t().savedLyrics.loadError }}</p>
+  } @else if (isLoading() && songs().length === 0) {
+    <p class="saved-muted">{{ t().savedLyrics.loading }}</p>
+  } @else if (songs().length === 0) {
+    <p class="saved-muted">
+      {{ currentPage() > 0 ? t().savedLyrics.emptyPage : t().savedLyrics.empty }}
+    </p>
+  } @else {
+    <ul class="songs-list">
+      @for (song of songs(); track song) {
+        <li>
+          <button
+            type="button"
+            class="song-item-btn"
+            [class.active]="isActive(song)"
+            [disabled]="loadingSongName() !== null"
+            (click)="selectSong.emit(song)"
+          >
+            <span class="song-name">{{ song }}</span>
+            @if (loadingSongName() === song) {
+              <span class="spinner song-spinner" aria-hidden="true"></span>
+            } @else {
+              <svg
+                class="song-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (currentPage() > 0 || songs().length === pageSize) {
+    <nav class="saved-pagination" [attr.aria-label]="t().savedLyrics.pageLabel">
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        [disabled]="!canGoPrevious()"
+        (click)="previousPage()"
+      >
+        {{ t().savedLyrics.previousPage }}
+      </button>
+      <span class="saved-page-label">
+        {{ t().savedLyrics.pageLabel }} {{ currentPage() + 1 }}
+      </span>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        [disabled]="!canGoNext()"
+        (click)="nextPage()"
+      >
+        {{ t().savedLyrics.nextPage }}
+      </button>
+    </nav>
+  }
+</section>

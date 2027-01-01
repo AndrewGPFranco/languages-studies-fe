@@ -24,6 +24,7 @@ import {
 } from './components/create-card-from-lyrics-modal/create-card-from-lyrics-modal';
 import { ExistingLyricsModal } from './components/existing-lyrics-modal/existing-lyrics-modal';
 import { LyricsBlockCard } from './components/lyrics-block-card/lyrics-block-card';
+import { SavedLyricsList } from './components/saved-lyrics-list/saved-lyrics-list';
 import { ExistingSongMatch, LyricsBlock } from './models/lyrics-analysis.model';
 import { LyricsAnalyzerService } from './services/lyrics-analyzer.service';
 
@@ -38,7 +39,13 @@ const TOAST_DURATION_MS = 5000;
 
 @Component({
   selector: 'app-lyrics-analyzer-page',
-  imports: [CreateCardFromLyricsModal, ExistingLyricsModal, LyricsBlockCard, RouterLink],
+  imports: [
+    CreateCardFromLyricsModal,
+    ExistingLyricsModal,
+    LyricsBlockCard,
+    RouterLink,
+    SavedLyricsList,
+  ],
   templateUrl: './lyrics-analyzer-page.html',
   styleUrl: './lyrics-analyzer-page.css',
 })
@@ -69,6 +76,8 @@ export class LyricsAnalyzerPage {
   protected readonly isUsingDatabaseSong = signal(false);
   protected readonly cardDraft = signal<LyricsCardDraft | null>(null);
   protected readonly cardCreatedMessage = signal<string | null>(null);
+  protected readonly loadingSavedSongName = signal<string | null>(null);
+  protected readonly savedLyricsRefreshTrigger = signal(0);
 
   protected readonly errorMessage = computed(() => {
     const key = this.errorKey();
@@ -214,6 +223,42 @@ export class LyricsAnalyzerPage {
     this.cardCreatedMessage.set(null);
   }
 
+  protected loadSavedSong(songName: string): void {
+    const trimmed = songName.trim();
+    if (!trimmed || this.loadingSavedSongName() || this.isLoading()) {
+      return;
+    }
+
+    this.loadingSavedSongName.set(trimmed);
+    this.errorKey.set(null);
+
+    this.analyzerService
+      .findBySongName(trimmed)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loadingSavedSongName.set(null)),
+      )
+      .subscribe({
+        next: (match) => {
+          if (!match || !match.analysis?.blocos?.length) {
+            this.errorKey.set('emptyBlocks');
+            return;
+          }
+
+          this.dismissedSongName = match.songName.toLowerCase();
+          this.existingSongMatch.set(null);
+          this.isUsingDatabaseSong.set(true);
+          this.songName.set(match.songName);
+          this.lyrics.set(match.rawText);
+          this.blocks.set(match.analysis.blocos);
+          this.analyzedSongName.set(match.songName);
+        },
+        error: (err: unknown) => {
+          this.errorKey.set(this.resolveErrorKey(err));
+        },
+      });
+  }
+
   private scheduleToastDismiss(): void {
     this.clearToastTimer();
     this.toastTimer = setTimeout(() => {
@@ -268,6 +313,8 @@ export class LyricsAnalyzerPage {
           this.analyzedSongName.set(songName);
           if (!response.blocos?.length) {
             this.errorKey.set('emptyBlocks');
+          } else {
+            this.savedLyricsRefreshTrigger.update((count) => count + 1);
           }
         },
         error: (err: unknown) => {

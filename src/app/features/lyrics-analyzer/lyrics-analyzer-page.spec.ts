@@ -26,6 +26,12 @@ describe('LyricsAnalyzerPage', () => {
     httpTesting.verify();
   });
 
+  function flushInitialSavedLyrics(songs: string[] = []): void {
+    const req = httpTesting.expectOne('/api/v1/lyrics/get-lyrics?pageSize=6&currentPage=0');
+    expect(req.request.method).toBe('GET');
+    req.flush(songs);
+  }
+
   function fillForm(
     element: HTMLElement,
     values: { songName: string; username: string; lyrics: string },
@@ -46,6 +52,8 @@ describe('LyricsAnalyzerPage', () => {
 
   it('should analyze lyrics with new DTO contract and render returned stanza cards', async () => {
     const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+    fixture.detectChanges();
+    flushInitialSavedLyrics();
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -77,6 +85,8 @@ describe('LyricsAnalyzerPage', () => {
         },
       ],
     });
+    fixture.detectChanges();
+    flushInitialSavedLyrics(['Butterfly Fly Away']);
     await fixture.whenStable();
 
     expect(element.textContent).toContain('Butterfly Fly Away');
@@ -88,6 +98,8 @@ describe('LyricsAnalyzerPage', () => {
 
   it('should display an error banner when the API is unreachable', async () => {
     const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+    fixture.detectChanges();
+    flushInitialSavedLyrics();
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -113,11 +125,53 @@ describe('LyricsAnalyzerPage', () => {
 
   it('should reflect English translations when locale changes', async () => {
     const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+    fixture.detectChanges();
+    flushInitialSavedLyrics();
     i18n.setLocale('en');
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Lyrics Analyzer for Listening');
+    expect(element.textContent).toContain('Translated lyrics');
+  });
+
+  it('should list translated lyrics from database and load analysis when clicking a song', async () => {
+    const fixture = TestBed.createComponent(LyricsAnalyzerPage);
+    fixture.detectChanges();
+    flushInitialSavedLyrics(['Butterfly Fly Away', 'Yesterday']);
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const songButtons = Array.from(
+      element.querySelectorAll<HTMLButtonElement>('.song-item-btn'),
+    );
+    expect(songButtons.map((btn) => btn.textContent?.trim())).toEqual([
+      'Butterfly Fly Away',
+      'Yesterday',
+    ]);
+
+    songButtons[1].click();
+    await fixture.whenStable();
+
+    const req = httpTesting.expectOne(
+      (request) =>
+        request.url === '/api/v1/lyrics' && request.params.get('songName') === 'Yesterday',
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      blocos: [
+        {
+          original: 'Yesterday, all my troubles seemed so far away',
+          traducao: 'Ontem, todos os meus problemas pareciam tão distantes',
+          expressao: 'Far away = distante.',
+          dica_escuta: 'Conexão em seemed so.',
+        },
+      ],
+    });
+    await fixture.whenStable();
+
+    expect(element.textContent).toContain('Yesterday, all my troubles seemed so far away');
+    expect(element.textContent).toContain('1 estrofe analisada');
   });
 
   it('should query existing lyrics by songName and open confirmation modal when found', () => {
@@ -125,6 +179,7 @@ describe('LyricsAnalyzerPage', () => {
     try {
       const fixture = TestBed.createComponent(LyricsAnalyzerPage);
       fixture.detectChanges();
+      flushInitialSavedLyrics();
 
       const element = fixture.nativeElement as HTMLElement;
       const songInput = element.querySelector<HTMLInputElement>('#song-name-input')!;
@@ -179,6 +234,7 @@ describe('LyricsAnalyzerPage', () => {
       ).find((btn) => btn.textContent?.includes('Escolher outra música'))!;
       restoreButton.click();
       fixture.detectChanges();
+      flushInitialSavedLyrics();
 
       expect(element.querySelector('.workbench')).toBeTruthy();
     } finally {
@@ -191,6 +247,7 @@ describe('LyricsAnalyzerPage', () => {
     try {
       const fixture = TestBed.createComponent(LyricsAnalyzerPage);
       fixture.detectChanges();
+      flushInitialSavedLyrics();
 
       const element = fixture.nativeElement as HTMLElement;
       const form = element.querySelector<HTMLFormElement>('form')!;
@@ -216,6 +273,7 @@ describe('LyricsAnalyzerPage', () => {
         ],
       });
       fixture.detectChanges();
+      flushInitialSavedLyrics(['Butterfly Fly Away']);
 
       const originalParagraph = element.querySelector<HTMLElement>('.lyrics-text.original')!;
       const textNode = originalParagraph.firstChild!;
@@ -250,15 +308,20 @@ describe('LyricsAnalyzerPage', () => {
       const modal = element.querySelector('[role="dialog"]')!;
       expect(modal).toBeTruthy();
 
+      const translateReq = httpTesting.expectOne(
+        (request) =>
+          request.url === '/api/v1/lyrics/translate-excerpt' &&
+          request.params.get('excertpt') === 'fly away',
+      );
+      expect(translateReq.request.method).toBe('GET');
+      translateReq.flush('voe para longe');
+      fixture.detectChanges();
+
       const originalModalInput = modal.querySelector<HTMLTextAreaElement>('#lyrics-card-original')!;
       const translatedModalInput =
         modal.querySelector<HTMLTextAreaElement>('#lyrics-card-translated')!;
       expect(originalModalInput.value).toBe('fly away');
-      expect(translatedModalInput.value).toBe('Borboleta, voe para longe');
-
-      translatedModalInput.value = 'voe para longe';
-      translatedModalInput.dispatchEvent(new Event('input'));
-      fixture.detectChanges();
+      expect(translatedModalInput.value).toBe('voe para longe');
 
       modal.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
       fixture.detectChanges();

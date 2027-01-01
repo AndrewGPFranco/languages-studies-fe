@@ -38,20 +38,52 @@
           <label for="lyrics-card-translated" class="field-label">
             {{ t().memoryCards.form.translatedTextLabel }}
           </label>
-          <span class="meta-counter" aria-hidden="true">
-            {{ translatedText().length }}/{{ textMaxLength }}
-          </span>
+          <div class="translation-meta">
+            @if (isTranslating()) {
+              <span class="translating-status" aria-live="polite">
+                <span class="spinner spinner-sm" aria-hidden="true"></span>
+                {{ t().createCardModal.translating }}
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="text-btn"
+                [disabled]="!canTranslate()"
+                (click)="requestTranslation()"
+              >
+                {{ t().createCardModal.translateWithAi }}
+              </button>
+            }
+            <span class="meta-counter" aria-hidden="true">
+              {{ translatedText().length }}/{{ textMaxLength }}
+            </span>
+          </div>
         </div>
         <textarea
           id="lyrics-card-translated"
           class="text-input modal-textarea"
           rows="3"
           [attr.maxlength]="textMaxLength"
+          [placeholder]="
+            isTranslating()
+              ? t().createCardModal.translating
+              : t().memoryCards.form.translatedTextPlaceholder
+          "
           [value]="translatedText()"
-          [disabled]="isSubmitting()"
+          [disabled]="isSubmitting() || isTranslating()"
+          [attr.aria-busy]="isTranslating()"
           required
           (input)="onTranslatedInput($event)"
         ></textarea>
+
+        @if (translationFailed()) {
+          <div class="translation-error-row" role="alert">
+            <span>{{ t().createCardModal.translationError }}</span>
+            <button type="button" class="text-btn" (click)="requestTranslation()">
+              {{ t().createCardModal.retryTranslation }}
+            </button>
+          </div>
+        }
       </div>
 
       <div class="inline-fields">

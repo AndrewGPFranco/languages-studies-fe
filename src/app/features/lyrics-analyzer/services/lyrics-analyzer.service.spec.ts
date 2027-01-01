@@ -102,4 +102,40 @@ describe('LyricsAnalyzerService', () => {
 
     expect(result).toBeNull();
   });
+
+  it('should GET /api/v1/lyrics/translate-excerpt with trimmed excertpt param', () => {
+    let result: string | undefined;
+    service.translateExcerpt('  fly away  ').subscribe((res) => {
+      result = res;
+    });
+
+    const req = httpTesting.expectOne(
+      (request) =>
+        request.url === '/api/v1/lyrics/translate-excerpt' &&
+        request.params.get('excertpt') === 'fly away',
+    );
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('text');
+    req.flush('voe para longe');
+
+    expect(result).toBe('voe para longe');
+  });
+
+  it('should GET /api/v1/lyrics/get-lyrics with pageSize and currentPage params', () => {
+    let result: string[] | undefined;
+    service.getTranslatedLyrics(6, 0).subscribe((songs) => {
+      result = songs;
+    });
+
+    const req = httpTesting.expectOne(
+      (request) =>
+        request.url === '/api/v1/lyrics/get-lyrics' &&
+        request.params.get('pageSize') === '6' &&
+        request.params.get('currentPage') === '0',
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(['Butterfly Fly Away', 'Yesterday']);
+
+    expect(result).toEqual(['Butterfly Fly Away', 'Yesterday']);
+  });
 });

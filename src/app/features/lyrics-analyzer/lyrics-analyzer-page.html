@@ -6,7 +6,8 @@
 
     <main class="workspace" [class.reader-expanded]="isReaderExpanded()">
       @if (!isReaderExpanded()) {
-        <section class="workbench" aria-labelledby="lyrics-form-heading">
+        <div class="workbench-column">
+          <section class="workbench" aria-labelledby="lyrics-form-heading">
         <form (submit)="analyze($event)" novalidate>
           <div class="meta-fields">
             <div class="field-group">
@@ -114,7 +115,15 @@
             {{ error }}
           </div>
         }
-        </section>
+          </section>
+
+          <app-saved-lyrics-list
+            [activeSongName]="analyzedSongName()"
+            [loadingSongName]="loadingSavedSongName()"
+            [refreshTrigger]="savedLyricsRefreshTrigger()"
+            (selectSong)="loadSavedSong($event)"
+          />
+        </div>
       }
 
       <section
