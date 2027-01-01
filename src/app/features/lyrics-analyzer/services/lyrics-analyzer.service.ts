@@ -38,7 +38,7 @@ export class LyricsAnalyzerService {
   }
 
   translateExcerpt(excerpt: string): Observable<string> {
-    const params = new HttpParams().set('excertpt', excerpt.trim());
+    const params = new HttpParams().set('excerpt', excerpt.trim());
 
     return this.http.get(`${this.baseUrl}/translate-excerpt`, {
       params,

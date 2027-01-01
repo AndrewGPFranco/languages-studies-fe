@@ -311,7 +311,7 @@ describe('LyricsAnalyzerPage', () => {
       const translateReq = httpTesting.expectOne(
         (request) =>
           request.url === '/api/v1/lyrics/translate-excerpt' &&
-          request.params.get('excertpt') === 'fly away',
+          request.params.get('excerpt') === 'fly away',
       );
       expect(translateReq.request.method).toBe('GET');
       translateReq.flush('voe para longe');

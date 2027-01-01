@@ -103,7 +103,7 @@ describe('LyricsAnalyzerService', () => {
     expect(result).toBeNull();
   });
 
-  it('should GET /api/v1/lyrics/translate-excerpt with trimmed excertpt param', () => {
+  it('should GET /api/v1/lyrics/translate-excerpt with trimmed excerpt param', () => {
     let result: string | undefined;
     service.translateExcerpt('  fly away  ').subscribe((res) => {
       result = res;
@@ -112,7 +112,7 @@ describe('LyricsAnalyzerService', () => {
     const req = httpTesting.expectOne(
       (request) =>
         request.url === '/api/v1/lyrics/translate-excerpt' &&
-        request.params.get('excertpt') === 'fly away',
+        request.params.get('excerpt') === 'fly away',
     );
     expect(req.request.method).toBe('GET');
     expect(req.request.responseType).toBe('text');
