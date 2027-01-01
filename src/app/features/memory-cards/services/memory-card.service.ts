@@ -1,7 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateMemoryCardRequest, MemoryCard } from '../models/memory-card.model';
+import {
+  AnswersMemoryCardsRequest,
+  CreateMemoryCardRequest,
+  MemoryCard,
+} from '../models/memory-card.model';
 
 @Service()
 export class MemoryCardService {
@@ -27,5 +31,17 @@ export class MemoryCardService {
       .set('currentPage', String(currentPage));
 
     return this.http.get<MemoryCard[]>(`${this.baseUrl}/cards`, { params });
+  }
+
+  getStudyRound(pageSize: number): Observable<MemoryCard[]> {
+    const params = new HttpParams().set('pageSize', String(pageSize));
+
+    return this.http.get<MemoryCard[]>(`${this.baseUrl}/cards-tests`, { params });
+  }
+
+  submitAnswers(answers: AnswersMemoryCardsRequest[]): Observable<string> {
+    return this.http.put(`${this.baseUrl}/cards-tests-answers`, answers, {
+      responseType: 'text',
+    });
   }
 }

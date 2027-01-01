@@ -2,9 +2,39 @@
   <section class="page-intro">
     <h1 class="title">{{ t().memoryCards.title }}</h1>
     <p class="subtitle">{{ t().memoryCards.subtitle }}</p>
+
+    <div
+      class="mode-tabs"
+      role="tablist"
+      [attr.aria-label]="t().memoryCards.tabs.ariaLabel"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="mode-tab"
+        [class.active]="activeMode() === 'manage'"
+        [attr.aria-selected]="activeMode() === 'manage'"
+        (click)="setMode('manage')"
+      >
+        {{ t().memoryCards.tabs.manage }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="mode-tab"
+        [class.active]="activeMode() === 'study'"
+        [attr.aria-selected]="activeMode() === 'study'"
+        (click)="setMode('study')"
+      >
+        {{ t().memoryCards.tabs.study }}
+      </button>
+    </div>
   </section>
 
-  <main class="workspace">
+  @if (activeMode() === 'study') {
+    <app-memory-card-study (exitToManage)="setMode('manage')" />
+  } @else {
+    <main class="workspace">
     <section class="workbench" aria-labelledby="memory-card-form-heading">
       <h2 id="memory-card-form-heading" class="workbench-title">
         {{ t().memoryCards.form.heading }}
@@ -334,7 +364,8 @@
         }
       </div>
     </section>
-  </main>
+    </main>
+  }
 </div>
 
 @if (successMessage(); as message) {

@@ -1,0 +1,216 @@
+<div class="study-container">
+  @if (stage() === 'setup') {
+    <section class="study-card setup-card">
+      <h2 class="study-title">{{ t().memoryCards.study.setupTitle }}</h2>
+      <p class="study-subtitle">{{ t().memoryCards.study.setupSubtitle }}</p>
+
+      <div class="quantity-group">
+        <span id="study-quantity-label" class="field-label">
+          {{ t().memoryCards.study.quantityLabel }}
+        </span>
+        <div
+          class="quantity-options"
+          role="group"
+          aria-labelledby="study-quantity-label"
+        >
+          @for (qty of quantityOptions; track qty) {
+            <button
+              type="button"
+              class="qty-btn"
+              [class.active]="selectedQuantity() === qty"
+              [attr.aria-pressed]="selectedQuantity() === qty"
+              [disabled]="isLoadingRound()"
+              (click)="selectQuantity(qty)"
+            >
+              {{ qty }} {{ t().memoryCards.study.cardsUnit }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">{{ error }}</div>
+      }
+
+      <div class="setup-actions">
+        <button
+          type="button"
+          class="btn btn-primary start-btn"
+          [disabled]="isLoadingRound()"
+          [attr.aria-busy]="isLoadingRound()"
+          (click)="startRound()"
+        >
+          @if (isLoadingRound()) {
+            <span class="spinner" aria-hidden="true"></span>
+            {{ t().memoryCards.study.loadingRound }}
+          } @else {
+            {{ t().memoryCards.study.startRound }}
+          }
+        </button>
+      </div>
+    </section>
+  } @else if (stage() === 'empty') {
+    <section class="status-card">
+      <p class="status-title">{{ t().memoryCards.study.emptyTitle }}</p>
+      <p class="status-subtitle">{{ t().memoryCards.study.emptySubtitle }}</p>
+      <div class="summary-actions">
+        <button type="button" class="btn btn-primary" (click)="exitToManage.emit()">
+          {{ t().memoryCards.study.goToManage }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="startRound()">
+          {{ t().memoryCards.study.startRound }}
+        </button>
+      </div>
+    </section>
+  } @else if (stage() === 'studying' && currentCard(); as card) {
+    <section class="study-session">
+      <div class="session-top">
+        <div class="session-progress-meta">
+          <span class="progress-counter">
+            {{ currentIndex() + 1 }} {{ t().memoryCards.study.progressOf }} {{ totalCards() }}
+          </span>
+          <span class="score-pill score-correct">✓ {{ correctCount() }}</span>
+          <span class="score-pill score-wrong">✗ {{ wrongCount() }}</span>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" (click)="endRound()">
+          {{ t().memoryCards.study.endRound }}
+        </button>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+      </div>
+
+      <article class="study-card flashcard">
+        <div class="flashcard-meta">
+          <div class="meta-badges">
+            <span class="badge badge-lang">{{ languageLabel(card.language) }}</span>
+            <span class="badge badge-muted">{{ sourceLabel(card.sourceCard) }}</span>
+          </div>
+          <span class="card-history">
+            {{ t().memoryCards.list.testsLabel }}: {{ card.amountTests }} ·
+            {{ t().memoryCards.list.correctLabel }}: {{ card.amountCorrect }} ·
+            {{ t().memoryCards.list.errorsLabel }}: {{ card.amountErrors }}
+          </span>
+        </div>
+
+        <div class="flashcard-face">
+          <span class="face-label">{{ t().memoryCards.study.frontLabel }}</span>
+          <p class="face-text front-text">{{ card.originalText }}</p>
+        </div>
+
+        @if (isAnswerRevealed()) {
+          <div class="flashcard-face back-face">
+            <span class="face-label">{{ t().memoryCards.study.backLabel }}</span>
+            <p class="face-text back-text">{{ card.translatedText }}</p>
+          </div>
+        }
+
+        <div class="flashcard-controls">
+          @if (!isAnswerRevealed()) {
+            <button type="button" class="btn btn-primary reveal-btn" (click)="revealAnswer()">
+              {{ t().memoryCards.study.showAnswer }}
+            </button>
+            <span class="shortcut-hint">{{ t().memoryCards.study.spaceHint }}</span>
+          } @else {
+            <div class="answer-buttons">
+              <button type="button" class="btn answer-btn answer-wrong" (click)="answer(false)">
+                <span>{{ t().memoryCards.study.answerWrong }}</span>
+                <kbd class="kbd-hint">{{ t().memoryCards.study.shortcutWrong }}</kbd>
+              </button>
+
+              <button type="button" class="btn answer-btn answer-correct" (click)="answer(true)">
+                <span>{{ t().memoryCards.study.answerCorrect }}</span>
+                <kbd class="kbd-hint">{{ t().memoryCards.study.shortcutCorrect }}</kbd>
+              </button>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+  } @else if (stage() === 'completed') {
+    <section class="study-card summary-card">
+      <p class="summary-eyebrow">{{ t().memoryCards.study.summaryEyebrow }}</p>
+      <h2 class="study-title">{{ t().memoryCards.study.summaryTitle }}</h2>
+
+      @if (isSubmittingResults()) {
+        <div class="success-banner" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          {{ t().memoryCards.study.savingResults }}
+        </div>
+      } @else if (resultsSavedMessage(); as savedMessage) {
+        <div class="success-banner" role="status">{{ savedMessage }}</div>
+      } @else if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">{{ error }}</div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="submitRoundResults()">
+          {{ t().memoryCards.study.retrySave }}
+        </button>
+      }
+
+      <div class="summary-stats">
+        <div class="stat-box">
+          <span class="stat-value">{{ accuracyPercent() }}%</span>
+          <span class="stat-label">{{ t().memoryCards.study.accuracyLabel }}</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value">{{ reviewedCount() }}</span>
+          <span class="stat-label">{{ t().memoryCards.study.reviewedLabel }}</span>
+        </div>
+        <div class="stat-box stat-correct">
+          <span class="stat-value">{{ correctCount() }}</span>
+          <span class="stat-label">{{ t().memoryCards.list.correctLabel }}</span>
+        </div>
+        <div class="stat-box stat-wrong">
+          <span class="stat-value">{{ wrongCount() }}</span>
+          <span class="stat-label">{{ t().memoryCards.list.errorsLabel }}</span>
+        </div>
+      </div>
+
+      @if (missedCards().length > 0) {
+        <div class="missed-section">
+          <h3 class="field-label">{{ t().memoryCards.study.missedHeading }}</h3>
+          <ul class="missed-list">
+            @for (card of missedCards(); track card.id) {
+              <li class="missed-item">
+                <span class="missed-original">{{ card.originalText }}</span>
+                <span class="missed-translation">{{ card.translatedText }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="summary-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="isLoadingRound() || isSubmittingResults()"
+          (click)="startRound()"
+        >
+          {{ t().memoryCards.study.newRound }}
+        </button>
+
+        @if (missedCards().length > 0) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="isSubmittingResults()"
+            (click)="reviewMissedCards()"
+          >
+            {{ t().memoryCards.study.reviewMissed }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="isSubmittingResults()"
+          (click)="exitToManage.emit()"
+        >
+          {{ t().memoryCards.study.backToCards }}
+        </button>
+      </div>
+    </section>
+  }
+</div>

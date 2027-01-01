@@ -85,4 +85,56 @@ describe('MemoryCardService', () => {
     req.flush(mockCards);
     expect(result).toEqual(mockCards);
   });
+
+  it('should GET /api/v1/memory-card/cards-tests with pageSize param', () => {
+    const mockCards: MemoryCard[] = [
+      {
+        id: '11111111-1111-1111-1111-111111111111',
+        originalText: 'Break a leg!',
+        translatedText: 'Boa sorte!',
+        language: 'ENGLISH',
+        sourceCard: 'MEMORY_CARD_FORM',
+        forStudies: true,
+        amountTests: 0,
+        amountCorrect: 0,
+        amountErrors: 0,
+        createdAt: '2026-12-30T10:00:00Z',
+      },
+    ];
+
+    let result: MemoryCard[] | undefined;
+    service.getStudyRound(15).subscribe((cards) => {
+      result = cards;
+    });
+
+    const req = httpTesting.expectOne(
+      (request) =>
+        request.url === '/api/v1/memory-card/cards-tests' &&
+        request.params.get('pageSize') === '15',
+    );
+    expect(req.request.method).toBe('GET');
+
+    req.flush(mockCards);
+    expect(result).toEqual(mockCards);
+  });
+
+  it('should PUT batch answers to /api/v1/memory-card/cards-tests-answers', () => {
+    let result: string | undefined;
+    const answers = [
+      { idMemoryCard: '11111111-1111-1111-1111-111111111111', isCorrect: true },
+      { idMemoryCard: '22222222-2222-2222-2222-222222222222', isCorrect: false },
+    ];
+
+    service.submitAnswers(answers).subscribe((res) => {
+      result = res;
+    });
+
+    const req = httpTesting.expectOne('/api/v1/memory-card/cards-tests-answers');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.responseType).toBe('text');
+    expect(req.request.body).toEqual(answers);
+
+    req.flush('Respostas salvas.');
+    expect(result).toBe('Respostas salvas.');
+  });
 });

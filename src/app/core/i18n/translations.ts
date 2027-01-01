@@ -37,6 +37,45 @@ export interface Translations {
   memoryCards: {
     title: string;
     subtitle: string;
+    tabs: {
+      ariaLabel: string;
+      manage: string;
+      study: string;
+    };
+    study: {
+      setupTitle: string;
+      setupSubtitle: string;
+      quantityLabel: string;
+      cardsUnit: string;
+      startRound: string;
+      loadingRound: string;
+      emptyTitle: string;
+      emptySubtitle: string;
+      goToManage: string;
+      progressOf: string;
+      endRound: string;
+      frontLabel: string;
+      backLabel: string;
+      showAnswer: string;
+      spaceHint: string;
+      answerWrong: string;
+      answerCorrect: string;
+      shortcutWrong: string;
+      shortcutCorrect: string;
+      savingResults: string;
+      resultsSavedFallback: string;
+      retrySave: string;
+      summaryEyebrow: string;
+      summaryTitle: string;
+      accuracyLabel: string;
+      reviewedLabel: string;
+      missedHeading: string;
+      newRound: string;
+      reviewMissed: string;
+      backToCards: string;
+      loadError: string;
+      answerError: string;
+    };
     form: {
       heading: string;
       usernameLabel: string;
@@ -216,6 +255,47 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       title: 'Cards de Memória',
       subtitle:
         'Cadastre palavras, expressões ou frases com tradução para reforçar sua memorização e construir sua base de estudos.',
+      tabs: {
+        ariaLabel: 'Modos de cards de memória',
+        manage: 'Gerenciar cards',
+        study: 'Praticar (Anki)',
+      },
+      study: {
+        setupTitle: 'Rodada de Estudos',
+        setupSubtitle:
+          'Escolha quantos cards deseja revisar nesta rodada. Veja a frente, tente lembrar a tradução e marque se acertou ou errou.',
+        quantityLabel: 'Quantidade de cards na rodada',
+        cardsUnit: 'cards',
+        startRound: 'Iniciar rodada',
+        loadingRound: 'Carregando rodada...',
+        emptyTitle: 'Nenhum card disponível para estudo',
+        emptySubtitle:
+          'Cadastre novos cards com a opção "Incluir na fila de estudos" marcada para iniciar uma rodada.',
+        goToManage: 'Ir para gerenciar cards',
+        progressOf: 'de',
+        endRound: 'Encerrar rodada',
+        frontLabel: 'Frente (Original)',
+        backLabel: 'Verso (Tradução)',
+        showAnswer: 'Mostrar resposta',
+        spaceHint: 'Atalho: Espaço ou Enter para revelar',
+        answerWrong: 'Errei',
+        answerCorrect: 'Acertei',
+        shortcutWrong: 'Tecla 1',
+        shortcutCorrect: 'Tecla 2',
+        savingResults: 'Enviando resultados da rodada...',
+        resultsSavedFallback: 'Resultados da rodada salvos com sucesso.',
+        retrySave: 'Tentar enviar novamente',
+        summaryEyebrow: 'Rodada concluída',
+        summaryTitle: 'Resumo da sua revisão',
+        accuracyLabel: 'Aproveitamento',
+        reviewedLabel: 'Revisados',
+        missedHeading: 'Cards para reforçar',
+        newRound: 'Nova rodada',
+        reviewMissed: 'Revisar errados agora',
+        backToCards: 'Voltar aos cards',
+        loadError: 'Não foi possível iniciar a rodada de estudos. Verifique se a API está disponível.',
+        answerError: 'Não foi possível registrar a resposta deste card. Tente novamente.',
+      },
       form: {
         heading: 'Novo card de memória',
         usernameLabel: 'Usuário',
@@ -399,6 +479,47 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       title: 'Memory Cards',
       subtitle:
         'Save words, expressions, or sentences with their translations to strengthen retention and grow your study deck.',
+      tabs: {
+        ariaLabel: 'Memory cards modes',
+        manage: 'Manage cards',
+        study: 'Practice (Anki)',
+      },
+      study: {
+        setupTitle: 'Study Round',
+        setupSubtitle:
+          'Choose how many cards to review in this round. Read the front, recall the translation, and mark whether you got it right.',
+        quantityLabel: 'Cards per round',
+        cardsUnit: 'cards',
+        startRound: 'Start round',
+        loadingRound: 'Loading round...',
+        emptyTitle: 'No cards available for study',
+        emptySubtitle:
+          'Add cards with "Include in study queue" checked to start a review round.',
+        goToManage: 'Go to manage cards',
+        progressOf: 'of',
+        endRound: 'End round',
+        frontLabel: 'Front (Original)',
+        backLabel: 'Back (Translation)',
+        showAnswer: 'Show answer',
+        spaceHint: 'Shortcut: Space or Enter to reveal',
+        answerWrong: 'Again (Missed)',
+        answerCorrect: 'Good (Correct)',
+        shortcutWrong: 'Key 1',
+        shortcutCorrect: 'Key 2',
+        savingResults: 'Saving round results...',
+        resultsSavedFallback: 'Round results saved successfully.',
+        retrySave: 'Retry saving',
+        summaryEyebrow: 'Round complete',
+        summaryTitle: 'Review summary',
+        accuracyLabel: 'Accuracy',
+        reviewedLabel: 'Reviewed',
+        missedHeading: 'Cards to reinforce',
+        newRound: 'New round',
+        reviewMissed: 'Review missed cards now',
+        backToCards: 'Back to cards',
+        loadError: 'Could not start the study round. Make sure the API is available.',
+        answerError: 'Could not record the answer for this card. Please try again.',
+      },
       form: {
         heading: 'New memory card',
         usernameLabel: 'Username',

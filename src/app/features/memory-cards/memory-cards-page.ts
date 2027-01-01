@@ -6,10 +6,12 @@ import { finalize } from 'rxjs';
 import { Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
 import { MemoryCardItem } from './components/memory-card-item/memory-card-item';
+import { MemoryCardStudy } from './components/memory-card-study/memory-card-study';
 import { LanguageType, MemoryCard } from './models/memory-card.model';
 import { MemoryCardService } from './services/memory-card.service';
 
 type MemoryCardErrorKey = keyof Translations['memoryCards']['errors'];
+type MemoryCardsMode = 'manage' | 'study';
 
 const USERNAME_STORAGE_KEY = 'languages-studies:username';
 const TEXT_MAX_LENGTH = 500;
@@ -20,7 +22,7 @@ const TOAST_DURATION_MS = 5000;
 
 @Component({
   selector: 'app-memory-cards-page',
-  imports: [MemoryCardItem],
+  imports: [MemoryCardItem, MemoryCardStudy],
   templateUrl: './memory-cards-page.html',
   styleUrl: './memory-cards-page.css',
 })
@@ -37,6 +39,7 @@ export class MemoryCardsPage implements OnInit {
   protected readonly usernameMaxLength = USERNAME_MAX_LENGTH;
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
+  protected readonly activeMode = signal<MemoryCardsMode>('manage');
   protected readonly username = signal(this.readSavedUsername());
   protected readonly language = signal<LanguageType>('ENGLISH');
   protected readonly originalText = signal('');
@@ -96,6 +99,16 @@ export class MemoryCardsPage implements OnInit {
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => this.clearToastTimer());
     this.loadCards();
+  }
+
+  protected setMode(mode: MemoryCardsMode): void {
+    if (this.activeMode() === mode) {
+      return;
+    }
+    this.activeMode.set(mode);
+    if (mode === 'manage') {
+      this.loadCards();
+    }
   }
 
   protected onUsernameInput(event: Event): void {

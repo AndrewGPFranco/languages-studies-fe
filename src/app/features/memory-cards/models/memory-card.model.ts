@@ -23,3 +23,8 @@ export interface MemoryCard {
   amountErrors: number;
   createdAt: string;
 }
+
+export interface AnswersMemoryCardsRequest {
+  idMemoryCard: string;
+  isCorrect: boolean;
+}
