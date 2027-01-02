@@ -94,6 +94,8 @@ export interface Translations {
       answerCorrect: string;
       shortcutWrong: string;
       shortcutCorrect: string;
+      keepForStudiesLabel: string;
+      keepForStudiesHint: string;
       savingResults: string;
       resultsSavedFallback: string;
       retrySave: string;
@@ -362,6 +364,8 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
         answerCorrect: 'Acertei',
         shortcutWrong: 'Tecla 1',
         shortcutCorrect: 'Tecla 2',
+        keepForStudiesLabel: 'Manter este card para estudos',
+        keepForStudiesHint: 'Desmarque se já dominou este card e não quiser revisá-lo novamente.',
         savingResults: 'Enviando resultados da rodada...',
         resultsSavedFallback: 'Resultados da rodada salvos com sucesso.',
         retrySave: 'Tentar enviar novamente',
@@ -633,6 +637,8 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
         answerCorrect: 'Good (Correct)',
         shortcutWrong: 'Key 1',
         shortcutCorrect: 'Key 2',
+        keepForStudiesLabel: 'Keep this card for studies',
+        keepForStudiesHint: 'Uncheck if you already mastered this card and no longer want to review it.',
         savingResults: 'Saving round results...',
         resultsSavedFallback: 'Round results saved successfully.',
         retrySave: 'Retry saving',

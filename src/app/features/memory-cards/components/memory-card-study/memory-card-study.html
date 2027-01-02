@@ -114,6 +114,20 @@
             </button>
             <span class="shortcut-hint">{{ t().memoryCards.study.spaceHint }}</span>
           } @else {
+            <label class="study-checkbox-row" for="study-keep-for-studies">
+              <input
+                id="study-keep-for-studies"
+                type="checkbox"
+                class="study-checkbox-input"
+                [checked]="keepsForStudies()"
+                (change)="onKeepsForStudiesChange($event)"
+              />
+              <span class="study-checkbox-copy">
+                <span class="study-checkbox-label">{{ t().memoryCards.study.keepForStudiesLabel }}</span>
+                <span class="study-checkbox-hint">{{ t().memoryCards.study.keepForStudiesHint }}</span>
+              </span>
+            </label>
+
             <div class="answer-buttons">
               <button type="button" class="btn answer-btn answer-wrong" (click)="answer(false)">
                 <span>{{ t().memoryCards.study.answerWrong }}</span>

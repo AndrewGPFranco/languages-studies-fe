@@ -5,9 +5,9 @@ import { finalize } from 'rxjs';
 import { extractProblemDetail } from '../../../../core/auth/auth.model';
 import { I18nService } from '../../../../core/services/i18n.service';
 import {
-  AnswersMemoryCardsRequest,
   LanguageType,
   MemoryCard,
+  MemoryCardAnswerRequest,
   SourceCardType,
 } from '../../models/memory-card.model';
 import { MemoryCardService } from '../../services/memory-card.service';
@@ -40,8 +40,9 @@ export class MemoryCardStudy {
   protected readonly roundCards = signal<MemoryCard[]>([]);
   protected readonly currentIndex = signal(0);
   protected readonly isAnswerRevealed = signal(false);
+  protected readonly keepsForStudies = signal(true);
 
-  protected readonly answers = signal<AnswersMemoryCardsRequest[]>([]);
+  protected readonly answers = signal<MemoryCardAnswerRequest[]>([]);
   protected readonly correctCount = signal(0);
   protected readonly wrongCount = signal(0);
   protected readonly missedCards = signal<MemoryCard[]>([]);
@@ -157,6 +158,10 @@ export class MemoryCardStudy {
     this.isAnswerRevealed.set(true);
   }
 
+  protected onKeepsForStudiesChange(event: Event): void {
+    this.keepsForStudies.set((event.target as HTMLInputElement).checked);
+  }
+
   protected answer(isCorrect: boolean): void {
     const card = this.currentCard();
     if (!card || !this.isAnswerRevealed()) {
@@ -165,7 +170,11 @@ export class MemoryCardStudy {
 
     this.answers.update((current) => [
       ...current,
-      { idMemoryCard: card.id, isCorrect },
+      {
+        idMemoryCard: card.id,
+        isCorrect,
+        keepsForStudies: this.keepsForStudies(),
+      },
     ]);
 
     if (isCorrect) {
@@ -176,6 +185,7 @@ export class MemoryCardStudy {
     }
 
     this.isAnswerRevealed.set(false);
+    this.keepsForStudies.set(true);
 
     const nextIndex = this.currentIndex() + 1;
     if (nextIndex >= this.totalCards()) {
@@ -287,6 +297,7 @@ export class MemoryCardStudy {
     this.wrongCount.set(0);
     this.missedCards.set([]);
     this.isAnswerRevealed.set(false);
+    this.keepsForStudies.set(true);
     this.errorKind.set(null);
     this.resultsSavedMessage.set(null);
     this.stage.set('studying');

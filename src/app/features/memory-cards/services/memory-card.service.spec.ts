@@ -119,8 +119,16 @@ describe('MemoryCardService', () => {
   it('should PUT batch answers to /api/v1/memory-card/cards-tests-answers', () => {
     let result: string | undefined;
     const answers = [
-      { idMemoryCard: '11111111-1111-1111-1111-111111111111', isCorrect: true },
-      { idMemoryCard: '22222222-2222-2222-2222-222222222222', isCorrect: false },
+      {
+        idMemoryCard: '11111111-1111-1111-1111-111111111111',
+        isCorrect: true,
+        keepsForStudies: false,
+      },
+      {
+        idMemoryCard: '22222222-2222-2222-2222-222222222222',
+        isCorrect: false,
+        keepsForStudies: true,
+      },
     ];
 
     service.submitAnswers(answers).subscribe((res) => {

@@ -2,9 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  AnswersMemoryCardsRequest,
   CreateMemoryCardRequest,
   MemoryCard,
+  MemoryCardAnswerRequest,
 } from '../models/memory-card.model';
 
 @Service()
@@ -38,7 +38,7 @@ export class MemoryCardService {
     return this.http.get<MemoryCard[]>(`${this.baseUrl}/cards-tests`, { params });
   }
 
-  submitAnswers(answers: AnswersMemoryCardsRequest[]): Observable<string> {
+  submitAnswers(answers: MemoryCardAnswerRequest[]): Observable<string> {
     return this.http.put(`${this.baseUrl}/cards-tests-answers`, answers, {
       responseType: 'text',
     });

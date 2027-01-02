@@ -92,6 +92,13 @@ describe('MemoryCardStudy', () => {
     element.querySelector<HTMLButtonElement>('.reveal-btn')!.click();
     await fixture.whenStable();
 
+    // Uncheck "Manter este card para estudos" on Card 2
+    const keepCheckbox = element.querySelector<HTMLInputElement>('#study-keep-for-studies')!;
+    expect(keepCheckbox.checked).toBe(true);
+    keepCheckbox.checked = false;
+    keepCheckbox.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
     // Mark Card 2 as correct -> triggers single batch PUT at the end of the round
     element.querySelector<HTMLButtonElement>('.answer-correct')!.click();
     await fixture.whenStable();
@@ -99,8 +106,16 @@ describe('MemoryCardStudy', () => {
     const batchReq = httpTesting.expectOne('/api/v1/memory-card/cards-tests-answers');
     expect(batchReq.request.method).toBe('PUT');
     expect(batchReq.request.body).toEqual([
-      { idMemoryCard: '11111111-1111-1111-1111-111111111111', isCorrect: false },
-      { idMemoryCard: '22222222-2222-2222-2222-222222222222', isCorrect: true },
+      {
+        idMemoryCard: '11111111-1111-1111-1111-111111111111',
+        isCorrect: false,
+        keepsForStudies: true,
+      },
+      {
+        idMemoryCard: '22222222-2222-2222-2222-222222222222',
+        isCorrect: true,
+        keepsForStudies: false,
+      },
     ]);
     batchReq.flush('Respostas registradas com sucesso.');
     await fixture.whenStable();

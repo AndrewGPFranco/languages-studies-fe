@@ -23,7 +23,8 @@ export interface MemoryCard {
   createdAt: string;
 }
 
-export interface AnswersMemoryCardsRequest {
+export interface MemoryCardAnswerRequest {
   idMemoryCard: string;
   isCorrect: boolean;
+  keepsForStudies: boolean;
 }
