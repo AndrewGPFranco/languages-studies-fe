@@ -34,17 +34,13 @@ describe('LyricsAnalyzerPage', () => {
 
   function fillForm(
     element: HTMLElement,
-    values: { songName: string; username: string; lyrics: string },
+    values: { songName: string; lyrics: string },
   ): void {
     const songInput = element.querySelector<HTMLInputElement>('#song-name-input')!;
-    const userInput = element.querySelector<HTMLInputElement>('#username-input')!;
     const textarea = element.querySelector<HTMLTextAreaElement>('#lyrics-input')!;
 
     songInput.value = values.songName;
     songInput.dispatchEvent(new Event('input'));
-
-    userInput.value = values.username;
-    userInput.dispatchEvent(new Event('input'));
 
     textarea.value = values.lyrics;
     textarea.dispatchEvent(new Event('input'));
@@ -61,7 +57,6 @@ describe('LyricsAnalyzerPage', () => {
 
     fillForm(element, {
       songName: 'Butterfly Fly Away',
-      username: 'andrew',
       lyrics: 'Butterfly, fly away',
     });
     await fixture.whenStable();
@@ -73,7 +68,6 @@ describe('LyricsAnalyzerPage', () => {
     expect(req.request.body).toEqual({
       songName: 'Butterfly Fly Away',
       lyrics: 'Butterfly, fly away',
-      username: 'andrew',
     });
     req.flush({
       blocos: [
@@ -107,7 +101,6 @@ describe('LyricsAnalyzerPage', () => {
 
     fillForm(element, {
       songName: 'Test Song',
-      username: 'andrew',
       lyrics: 'Hello world',
     });
     await fixture.whenStable();
@@ -254,7 +247,6 @@ describe('LyricsAnalyzerPage', () => {
 
       fillForm(element, {
         songName: 'Butterfly Fly Away',
-        username: 'andrew',
         lyrics: 'Butterfly, fly away',
       });
       fixture.detectChanges();
@@ -334,7 +326,6 @@ describe('LyricsAnalyzerPage', () => {
         language: 'ENGLISH',
         sourceCard: 'LYRICS',
         forStudies: true,
-        username: 'andrew',
       });
       cardReq.flush('Card de memória salvo.');
       fixture.detectChanges();

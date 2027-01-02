@@ -8,7 +8,6 @@ export interface CreateMemoryCardRequest {
   language: LanguageType;
   sourceCard: SourceCardType;
   forStudies: boolean;
-  username: string;
 }
 
 export interface MemoryCard {

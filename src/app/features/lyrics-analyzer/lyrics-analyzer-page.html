@@ -31,31 +31,6 @@
                 (input)="onSongNameInput($event)"
               />
             </div>
-
-            @if (!isUsingDatabaseSong()) {
-              <div class="field-group">
-                <div class="field-header-row">
-                  <label for="username-input" class="field-label">
-                    {{ t().form.usernameLabel }}
-                  </label>
-                  <span class="meta-counter" aria-hidden="true">
-                    {{ username().length }}/{{ usernameMaxLength }}
-                  </span>
-                </div>
-                <input
-                  id="username-input"
-                  type="text"
-                  class="text-input"
-                  autocomplete="username"
-                  [attr.maxlength]="usernameMaxLength"
-                  [placeholder]="t().form.usernamePlaceholder"
-                  [value]="username()"
-                  [disabled]="isLoading()"
-                  required
-                  (input)="onUsernameInput($event)"
-                />
-              </div>
-            }
           </div>
 
           <div class="workbench-header">
@@ -255,7 +230,6 @@
   @if (cardDraft(); as draft) {
     <app-create-card-from-lyrics-modal
       [draft]="draft"
-      [initialUsername]="username()"
       (created)="onCardCreated($event)"
       (dismiss)="closeCreateCardModal()"
     />

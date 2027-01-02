@@ -42,29 +42,6 @@
 
       <form class="card-form" (submit)="submit($event)" novalidate>
         <div class="field-group">
-          <div class="field-header-row">
-            <label for="card-username-input" class="field-label">
-              {{ t().memoryCards.form.usernameLabel }}
-            </label>
-            <span class="meta-counter" aria-hidden="true">
-              {{ username().length }}/{{ usernameMaxLength }}
-            </span>
-          </div>
-          <input
-            id="card-username-input"
-            type="text"
-            class="text-input"
-            autocomplete="username"
-            [attr.maxlength]="usernameMaxLength"
-            [placeholder]="t().memoryCards.form.usernamePlaceholder"
-            [value]="username()"
-            [disabled]="isSubmitting()"
-            required
-            (input)="onUsernameInput($event)"
-          />
-        </div>
-
-        <div class="field-group">
           <span id="card-language-label" class="field-label">
             {{ t().memoryCards.form.languageLabel }}
           </span>

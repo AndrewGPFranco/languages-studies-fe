@@ -1,8 +1,8 @@
-import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import { extractProblemDetail } from '../../core/auth/auth.model';
 import { Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
 import { MemoryCardItem } from './components/memory-card-item/memory-card-item';
@@ -13,9 +13,7 @@ import { MemoryCardService } from './services/memory-card.service';
 type MemoryCardErrorKey = keyof Translations['memoryCards']['errors'];
 type MemoryCardsMode = 'manage' | 'study';
 
-const USERNAME_STORAGE_KEY = 'languages-studies:username';
 const TEXT_MAX_LENGTH = 500;
-const USERNAME_MAX_LENGTH = 25;
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [5, 10, 20] as const;
 const TOAST_DURATION_MS = 5000;
@@ -27,7 +25,6 @@ const TOAST_DURATION_MS = 5000;
   styleUrl: './memory-cards-page.css',
 })
 export class MemoryCardsPage implements OnInit {
-  private readonly document = inject(DOCUMENT);
   private readonly memoryCardService = inject(MemoryCardService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly i18n = inject(I18nService);
@@ -36,11 +33,9 @@ export class MemoryCardsPage implements OnInit {
 
   protected readonly t = this.i18n.t;
   protected readonly textMaxLength = TEXT_MAX_LENGTH;
-  protected readonly usernameMaxLength = USERNAME_MAX_LENGTH;
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
   protected readonly activeMode = signal<MemoryCardsMode>('manage');
-  protected readonly username = signal(this.readSavedUsername());
   protected readonly language = signal<LanguageType>('ENGLISH');
   protected readonly originalText = signal('');
   protected readonly translatedText = signal('');
@@ -48,35 +43,42 @@ export class MemoryCardsPage implements OnInit {
 
   protected readonly isSubmitting = signal(false);
   protected readonly errorKey = signal<MemoryCardErrorKey | null>(null);
+  protected readonly errorDetail = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
 
   protected readonly cards = signal<MemoryCard[]>([]);
   protected readonly isLoadingCards = signal(false);
   protected readonly loadErrorKey = signal<MemoryCardErrorKey | null>(null);
+  protected readonly loadErrorDetail = signal<string | null>(null);
   protected readonly currentPage = signal(0);
   protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   protected readonly showAllTranslations = signal(true);
   protected readonly hiddenTranslations = signal<ReadonlySet<string>>(new Set());
 
   protected readonly errorMessage = computed(() => {
+    const detail = this.errorDetail();
+    if (detail) {
+      return detail;
+    }
     const key = this.errorKey();
     return key ? this.t().memoryCards.errors[key] : null;
   });
 
   protected readonly loadErrorMessage = computed(() => {
+    const detail = this.loadErrorDetail();
+    if (detail) {
+      return detail;
+    }
     const key = this.loadErrorKey();
     return key ? this.t().memoryCards.errors[key] : null;
   });
 
   protected readonly canSubmit = computed(() => {
-    const user = this.username().trim();
     const original = this.originalText().trim();
     const translated = this.translatedText().trim();
 
     return (
       !this.isSubmitting() &&
-      user.length > 0 &&
-      user.length <= USERNAME_MAX_LENGTH &&
       original.length > 0 &&
       original.length <= TEXT_MAX_LENGTH &&
       translated.length > 0 &&
@@ -109,13 +111,6 @@ export class MemoryCardsPage implements OnInit {
     if (mode === 'manage') {
       this.loadCards();
     }
-  }
-
-  protected onUsernameInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.username.set(target.value);
-    this.saveUsername(target.value);
-    this.clearFeedback();
   }
 
   protected setLanguage(language: LanguageType): void {
@@ -216,7 +211,6 @@ export class MemoryCardsPage implements OnInit {
   protected submit(event: Event): void {
     event.preventDefault();
 
-    const username = this.username().trim();
     const originalText = this.originalText().trim();
     const translatedText = this.translatedText().trim();
     const language = this.language();
@@ -224,8 +218,6 @@ export class MemoryCardsPage implements OnInit {
 
     if (
       this.isSubmitting() ||
-      !username ||
-      username.length > USERNAME_MAX_LENGTH ||
       !originalText ||
       originalText.length > TEXT_MAX_LENGTH ||
       !translatedText ||
@@ -234,9 +226,9 @@ export class MemoryCardsPage implements OnInit {
       return;
     }
 
-    this.saveUsername(username);
     this.isSubmitting.set(true);
     this.errorKey.set(null);
+    this.errorDetail.set(null);
     this.successMessage.set(null);
 
     this.memoryCardService
@@ -246,7 +238,6 @@ export class MemoryCardsPage implements OnInit {
         language,
         sourceCard: 'MEMORY_CARD_FORM',
         forStudies,
-        username,
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -263,7 +254,9 @@ export class MemoryCardsPage implements OnInit {
           this.loadCards();
         },
         error: (err: unknown) => {
-          this.errorKey.set(this.resolveSubmitErrorKey(err));
+          const detail = extractProblemDetail(err);
+          this.errorDetail.set(detail);
+          this.errorKey.set(detail ? null : this.resolveSubmitErrorKey(err));
         },
       });
   }
@@ -271,6 +264,7 @@ export class MemoryCardsPage implements OnInit {
   private loadCards(): void {
     this.isLoadingCards.set(true);
     this.loadErrorKey.set(null);
+    this.loadErrorDetail.set(null);
 
     this.memoryCardService
       .getCards(this.pageSize(), this.currentPage())
@@ -287,7 +281,9 @@ export class MemoryCardsPage implements OnInit {
           );
         },
         error: (err: unknown) => {
-          this.loadErrorKey.set(this.resolveLoadErrorKey(err));
+          const detail = extractProblemDetail(err);
+          this.loadErrorDetail.set(detail);
+          this.loadErrorKey.set(detail ? null : this.resolveLoadErrorKey(err));
         },
       });
   }
@@ -316,6 +312,9 @@ export class MemoryCardsPage implements OnInit {
     if (this.errorKey()) {
       this.errorKey.set(null);
     }
+    if (this.errorDetail()) {
+      this.errorDetail.set(null);
+    }
     if (this.successMessage()) {
       this.dismissSuccessNotice();
     }
@@ -341,21 +340,5 @@ export class MemoryCardsPage implements OnInit {
       return 'unreachable';
     }
     return 'loadFailed';
-  }
-
-  private readSavedUsername(): string {
-    try {
-      return this.document.defaultView?.localStorage?.getItem(USERNAME_STORAGE_KEY) ?? '';
-    } catch {
-      return '';
-    }
-  }
-
-  private saveUsername(value: string): void {
-    try {
-      this.document.defaultView?.localStorage?.setItem(USERNAME_STORAGE_KEY, value);
-    } catch {
-      // Ignore storage errors
-    }
   }
 }

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
+import { extractProblemDetail } from '../../../../core/auth/auth.model';
 import { I18nService } from '../../../../core/services/i18n.service';
 import {
   AnswersMemoryCardsRequest,
@@ -49,6 +50,7 @@ export class MemoryCardStudy {
   protected readonly isSubmittingResults = signal(false);
   protected readonly resultsSavedMessage = signal<string | null>(null);
   protected readonly errorKind = signal<StudyErrorKind | null>(null);
+  protected readonly errorDetail = signal<string | null>(null);
 
   protected readonly currentCard = computed(
     () => this.roundCards()[this.currentIndex()] ?? null,
@@ -75,6 +77,10 @@ export class MemoryCardStudy {
   });
 
   protected readonly errorMessage = computed(() => {
+    const detail = this.errorDetail();
+    if (detail) {
+      return detail;
+    }
     const kind = this.errorKind();
     if (!kind) {
       return null;
@@ -103,6 +109,7 @@ export class MemoryCardStudy {
 
     this.isLoadingRound.set(true);
     this.errorKind.set(null);
+    this.errorDetail.set(null);
     this.resultsSavedMessage.set(null);
 
     this.memoryCardService
@@ -122,8 +129,14 @@ export class MemoryCardStudy {
           this.beginSession(list);
         },
         error: (err: unknown) => {
+          const detail = extractProblemDetail(err);
+          this.errorDetail.set(detail);
           this.errorKind.set(
-            err instanceof HttpErrorResponse && err.status === 0 ? 'unreachable' : 'load',
+            detail
+              ? null
+              : err instanceof HttpErrorResponse && err.status === 0
+                ? 'unreachable'
+                : 'load',
           );
         },
       });
@@ -189,6 +202,7 @@ export class MemoryCardStudy {
 
     this.isSubmittingResults.set(true);
     this.errorKind.set(null);
+    this.errorDetail.set(null);
     this.resultsSavedMessage.set(null);
 
     this.memoryCardService
@@ -204,8 +218,14 @@ export class MemoryCardStudy {
           this.resultsSavedMessage.set(message);
         },
         error: (err: unknown) => {
+          const detail = extractProblemDetail(err);
+          this.errorDetail.set(detail);
           this.errorKind.set(
-            err instanceof HttpErrorResponse && err.status === 0 ? 'unreachable' : 'answer',
+            detail
+              ? null
+              : err instanceof HttpErrorResponse && err.status === 0
+                ? 'unreachable'
+                : 'answer',
           );
         },
       });

@@ -31,7 +31,6 @@ describe('MemoryCardService', () => {
         language: 'ENGLISH',
         sourceCard: 'MEMORY_CARD_FORM',
         forStudies: true,
-        username: '  andrew  ',
       })
       .subscribe((res) => {
         result = res;
@@ -46,7 +45,6 @@ describe('MemoryCardService', () => {
       language: 'ENGLISH',
       sourceCard: 'MEMORY_CARD_FORM',
       forStudies: true,
-      username: 'andrew',
     });
 
     req.flush('Card de memória salvo.');

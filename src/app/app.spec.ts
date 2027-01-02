@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -11,10 +13,20 @@ describe('App', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    localStorage.setItem('languages-studies:auth-token', 'jwt-token');
+    localStorage.setItem(
+      'languages-studies:auth-user',
+      JSON.stringify({
+        id: '11111111-1111-1111-1111-111111111111',
+        username: 'andrew',
+        email: 'andrew@example.com',
+        role: 'USER',
+      }),
+    );
 
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     i18n = TestBed.inject(I18nService);
@@ -23,7 +35,7 @@ describe('App', () => {
     theme.setTheme('light');
   });
 
-  it('should create the app with navigation links', async () => {
+  it('should create the app with navigation links and authenticated user badge', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
@@ -34,6 +46,8 @@ describe('App', () => {
 
     expect(fixture.componentInstance).toBeTruthy();
     expect(navLinks).toEqual(['/', '/lyrics', '/memory-cards']);
+    expect(element.querySelector('.user-badge')?.textContent?.trim()).toBe('andrew');
+    expect(element.querySelector('.logout-btn')).toBeTruthy();
   });
 
   it('should switch interface language to English', async () => {
@@ -49,6 +63,7 @@ describe('App', () => {
     await fixture.whenStable();
 
     expect(element.textContent).toContain('Lyrics Analyzer');
+    expect(element.textContent).toContain('Log out');
     expect(document.documentElement.lang).toBe('en');
   });
 

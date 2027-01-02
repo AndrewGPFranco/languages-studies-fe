@@ -14,22 +14,24 @@
           <span class="brand-name">{{ t().brandName }}</span>
         </a>
 
-        <nav class="primary-nav" [attr.aria-label]="t().nav.ariaLabel">
-          <a
-            routerLink="/"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="nav-link"
-          >
-            {{ t().nav.home }}
-          </a>
-          <a routerLink="/lyrics" routerLinkActive="active" class="nav-link">
-            {{ t().nav.lyricsAnalyzer }}
-          </a>
-          <a routerLink="/memory-cards" routerLinkActive="active" class="nav-link">
-            {{ t().nav.memoryCards }}
-          </a>
-        </nav>
+        @if (authService.isAuthenticated()) {
+          <nav class="primary-nav" [attr.aria-label]="t().nav.ariaLabel">
+            <a
+              routerLink="/"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="nav-link"
+            >
+              {{ t().nav.home }}
+            </a>
+            <a routerLink="/lyrics" routerLinkActive="active" class="nav-link">
+              {{ t().nav.lyricsAnalyzer }}
+            </a>
+            <a routerLink="/memory-cards" routerLinkActive="active" class="nav-link">
+              {{ t().nav.memoryCards }}
+            </a>
+          </nav>
+        }
       </div>
 
       <div class="toolbar">
@@ -100,6 +102,15 @@
             <span>{{ t().controls.darkLabel }}</span>
           }
         </button>
+
+        @if (authService.user(); as currentUser) {
+          <div class="user-menu">
+            <span class="user-badge">{{ currentUser.username }}</span>
+            <button type="button" class="logout-btn" (click)="logout()">
+              {{ t().controls.logout }}
+            </button>
+          </div>
+        }
       </div>
     </div>
   </header>

@@ -86,56 +86,31 @@
         }
       </div>
 
-      <div class="inline-fields">
-        <div class="field-group">
-          <div class="field-header-row">
-            <label for="lyrics-card-username" class="field-label">
-              {{ t().memoryCards.form.usernameLabel }}
-            </label>
-            <span class="meta-counter" aria-hidden="true">
-              {{ username().length }}/{{ usernameMaxLength }}
-            </span>
-          </div>
-          <input
-            id="lyrics-card-username"
-            type="text"
-            class="text-input"
-            autocomplete="username"
-            [attr.maxlength]="usernameMaxLength"
-            [placeholder]="t().memoryCards.form.usernamePlaceholder"
-            [value]="username()"
+      <div class="field-group">
+        <span id="lyrics-card-lang-label" class="field-label">
+          {{ t().memoryCards.form.languageLabel }}
+        </span>
+        <div class="language-segment" role="group" aria-labelledby="lyrics-card-lang-label">
+          <button
+            type="button"
+            class="segment-btn"
+            [class.active]="language() === 'ENGLISH'"
+            [attr.aria-pressed]="language() === 'ENGLISH'"
             [disabled]="isSubmitting()"
-            required
-            (input)="onUsernameInput($event)"
-          />
-        </div>
-
-        <div class="field-group">
-          <span id="lyrics-card-lang-label" class="field-label">
-            {{ t().memoryCards.form.languageLabel }}
-          </span>
-          <div class="language-segment" role="group" aria-labelledby="lyrics-card-lang-label">
-            <button
-              type="button"
-              class="segment-btn"
-              [class.active]="language() === 'ENGLISH'"
-              [attr.aria-pressed]="language() === 'ENGLISH'"
-              [disabled]="isSubmitting()"
-              (click)="setLanguage('ENGLISH')"
-            >
-              {{ t().memoryCards.form.languageEnglish }}
-            </button>
-            <button
-              type="button"
-              class="segment-btn"
-              [class.active]="language() === 'PORTUGUESE'"
-              [attr.aria-pressed]="language() === 'PORTUGUESE'"
-              [disabled]="isSubmitting()"
-              (click)="setLanguage('PORTUGUESE')"
-            >
-              {{ t().memoryCards.form.languagePortuguese }}
-            </button>
-          </div>
+            (click)="setLanguage('ENGLISH')"
+          >
+            {{ t().memoryCards.form.languageEnglish }}
+          </button>
+          <button
+            type="button"
+            class="segment-btn"
+            [class.active]="language() === 'PORTUGUESE'"
+            [attr.aria-pressed]="language() === 'PORTUGUESE'"
+            [disabled]="isSubmitting()"
+            (click)="setLanguage('PORTUGUESE')"
+          >
+            {{ t().memoryCards.form.languagePortuguese }}
+          </button>
         </div>
       </div>
 

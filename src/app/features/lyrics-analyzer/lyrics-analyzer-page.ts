@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,6 +14,7 @@ import {
   switchMap,
   timer,
 } from 'rxjs';
+import { extractProblemDetail } from '../../core/auth/auth.model';
 import { Translations } from '../../core/i18n/translations';
 import { I18nService } from '../../core/services/i18n.service';
 import {
@@ -30,9 +30,7 @@ import { LyricsAnalyzerService } from './services/lyrics-analyzer.service';
 
 type ErrorKey = keyof Translations['errors'];
 
-const USERNAME_STORAGE_KEY = 'languages-studies:username';
 const SONG_NAME_MAX_LENGTH = 50;
-const USERNAME_MAX_LENGTH = 25;
 const LYRICS_MAX_LENGTH = 10_000;
 const SONG_LOOKUP_DEBOUNCE_MS = 450;
 const TOAST_DURATION_MS = 5000;
@@ -50,7 +48,6 @@ const TOAST_DURATION_MS = 5000;
   styleUrl: './lyrics-analyzer-page.css',
 })
 export class LyricsAnalyzerPage {
-  private readonly document = inject(DOCUMENT);
   private readonly analyzerService = inject(LyricsAnalyzerService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly i18n = inject(I18nService);
@@ -61,39 +58,38 @@ export class LyricsAnalyzerPage {
 
   protected readonly t = this.i18n.t;
   protected readonly songNameMaxLength = SONG_NAME_MAX_LENGTH;
-  protected readonly usernameMaxLength = USERNAME_MAX_LENGTH;
   protected readonly lyricsMaxLength = LYRICS_MAX_LENGTH;
   protected readonly songName = signal('');
-  protected readonly username = signal(this.readSavedUsername());
   protected readonly lyrics = signal('');
   protected readonly analyzedSongName = signal('');
   protected readonly blocks = signal<LyricsBlock[]>([]);
   protected readonly existingSongMatch = signal<ExistingSongMatch | null>(null);
   protected readonly isLoading = signal(false);
   protected readonly errorKey = signal<ErrorKey | null>(null);
+  protected readonly errorDetail = signal<string | null>(null);
   protected readonly showAllTranslations = signal(true);
   protected readonly isReaderExpanded = signal(false);
-  protected readonly isUsingDatabaseSong = signal(false);
   protected readonly cardDraft = signal<LyricsCardDraft | null>(null);
   protected readonly cardCreatedMessage = signal<string | null>(null);
   protected readonly loadingSavedSongName = signal<string | null>(null);
   protected readonly savedLyricsRefreshTrigger = signal(0);
 
   protected readonly errorMessage = computed(() => {
+    const detail = this.errorDetail();
+    if (detail) {
+      return detail;
+    }
     const key = this.errorKey();
     return key ? this.t().errors[key] : null;
   });
 
   protected readonly canSubmit = computed(() => {
     const name = this.songName().trim();
-    const user = this.username().trim();
     const content = this.lyrics().trim();
     return (
       !this.isLoading() &&
       name.length > 0 &&
       name.length <= SONG_NAME_MAX_LENGTH &&
-      user.length > 0 &&
-      user.length <= USERNAME_MAX_LENGTH &&
       content.length > 0 &&
       content.length <= LYRICS_MAX_LENGTH
     );
@@ -129,7 +125,6 @@ export class LyricsAnalyzerPage {
   protected onSongNameInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.songName.set(target.value);
-    this.isUsingDatabaseSong.set(false);
     if (target.value.trim().toLowerCase() !== this.dismissedSongName) {
       this.dismissedSongName = null;
     }
@@ -137,17 +132,9 @@ export class LyricsAnalyzerPage {
     this.clearError();
   }
 
-  protected onUsernameInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.username.set(target.value);
-    this.saveUsername(target.value);
-    this.clearError();
-  }
-
   protected onLyricsInput(event: Event): void {
     const target = event.target as HTMLTextAreaElement;
     this.lyrics.set(target.value);
-    this.isUsingDatabaseSong.set(false);
     this.clearError();
   }
 
@@ -159,7 +146,6 @@ export class LyricsAnalyzerPage {
 
     this.dismissedSongName = match.songName.toLowerCase();
     this.existingSongMatch.set(null);
-    this.isUsingDatabaseSong.set(true);
     this.lyrics.set(match.rawText);
 
     if (match.analysis) {
@@ -185,7 +171,6 @@ export class LyricsAnalyzerPage {
     this.blocks.set([]);
     this.existingSongMatch.set(null);
     this.isReaderExpanded.set(false);
-    this.isUsingDatabaseSong.set(false);
     this.dismissedSongName = null;
     this.songNameLookup$.next('');
     this.clearError();
@@ -212,10 +197,6 @@ export class LyricsAnalyzerPage {
     this.cardDraft.set(null);
     this.cardCreatedMessage.set(event.message);
     this.scheduleToastDismiss();
-    if (event.username) {
-      this.username.set(event.username);
-      this.saveUsername(event.username);
-    }
   }
 
   protected dismissCardCreatedNotice(): void {
@@ -247,14 +228,13 @@ export class LyricsAnalyzerPage {
 
           this.dismissedSongName = match.songName.toLowerCase();
           this.existingSongMatch.set(null);
-          this.isUsingDatabaseSong.set(true);
           this.songName.set(match.songName);
           this.lyrics.set(match.rawText);
           this.blocks.set(match.analysis.blocos);
           this.analyzedSongName.set(match.songName);
         },
         error: (err: unknown) => {
-          this.errorKey.set(this.resolveErrorKey(err));
+          this.setError(err);
         },
       });
   }
@@ -278,14 +258,11 @@ export class LyricsAnalyzerPage {
     event.preventDefault();
 
     const songName = this.songName().trim();
-    const username = this.username().trim();
     const content = this.lyrics().trim();
 
     if (
       !songName ||
       songName.length > SONG_NAME_MAX_LENGTH ||
-      !username ||
-      username.length > USERNAME_MAX_LENGTH ||
       !content ||
       content.length > LYRICS_MAX_LENGTH ||
       this.isLoading()
@@ -293,15 +270,13 @@ export class LyricsAnalyzerPage {
       return;
     }
 
-    this.saveUsername(username);
     this.isLoading.set(true);
-    this.errorKey.set(null);
+    this.clearError();
 
     this.analyzerService
       .analyze({
         songName,
         lyrics: content,
-        username,
       })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -318,14 +293,23 @@ export class LyricsAnalyzerPage {
           }
         },
         error: (err: unknown) => {
-          this.errorKey.set(this.resolveErrorKey(err));
+          this.setError(err);
         },
       });
+  }
+
+  private setError(err: unknown): void {
+    const detail = extractProblemDetail(err);
+    this.errorDetail.set(detail);
+    this.errorKey.set(detail ? null : this.resolveErrorKey(err));
   }
 
   private clearError(): void {
     if (this.errorKey()) {
       this.errorKey.set(null);
+    }
+    if (this.errorDetail()) {
+      this.errorDetail.set(null);
     }
   }
 
@@ -342,21 +326,5 @@ export class LyricsAnalyzerPage {
       }
     }
     return 'generic';
-  }
-
-  private readSavedUsername(): string {
-    try {
-      return this.document.defaultView?.localStorage?.getItem(USERNAME_STORAGE_KEY) ?? '';
-    } catch {
-      return '';
-    }
-  }
-
-  private saveUsername(value: string): void {
-    try {
-      this.document.defaultView?.localStorage?.setItem(USERNAME_STORAGE_KEY, value);
-    } catch {
-      // Ignore storage errors
-    }
   }
 }

@@ -71,7 +71,6 @@ describe('MemoryCardsPage', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    const usernameInput = element.querySelector<HTMLInputElement>('#card-username-input')!;
     const originalInput = element.querySelector<HTMLTextAreaElement>('#card-original-input')!;
     const translatedInput = element.querySelector<HTMLTextAreaElement>('#card-translated-input')!;
     const ptButton = Array.from(element.querySelectorAll<HTMLButtonElement>('.segment-btn')).find(
@@ -79,8 +78,6 @@ describe('MemoryCardsPage', () => {
     )!;
     const form = element.querySelector<HTMLFormElement>('form')!;
 
-    usernameInput.value = 'andrew';
-    usernameInput.dispatchEvent(new Event('input'));
     ptButton.click();
     originalInput.value = 'Bom dia';
     originalInput.dispatchEvent(new Event('input'));
@@ -99,7 +96,6 @@ describe('MemoryCardsPage', () => {
       language: 'PORTUGUESE',
       sourceCard: 'MEMORY_CARD_FORM',
       forStudies: true,
-      username: 'andrew',
     });
     postReq.flush('Card de memória salvo.');
 

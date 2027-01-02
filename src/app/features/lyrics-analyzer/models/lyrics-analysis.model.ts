@@ -1,7 +1,6 @@
 export interface InputLyricsAnalysisRequest {
   songName: string;
   lyrics: string;
-  username: string;
 }
 
 export interface LyricsBlock {

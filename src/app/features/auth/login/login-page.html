@@ -1,0 +1,67 @@
+<div class="auth-page">
+  <section class="auth-card" aria-labelledby="login-heading">
+    <div class="auth-header">
+      <h1 id="login-heading" class="auth-title">{{ t().auth.loginTitle }}</h1>
+      <p class="auth-subtitle">{{ t().auth.loginSubtitle }}</p>
+    </div>
+
+    <form class="auth-form" (submit)="submit($event)" novalidate>
+      <div class="field-group">
+        <label for="login-identifier" class="field-label">
+          {{ t().auth.identifierLabel }}
+        </label>
+        <input
+          id="login-identifier"
+          type="text"
+          class="text-input"
+          autocomplete="username"
+          [placeholder]="t().auth.identifierPlaceholder"
+          [value]="identifier()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onIdentifierInput($event)"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="login-password" class="field-label">
+          {{ t().auth.passwordLabel }}
+        </label>
+        <input
+          id="login-password"
+          type="password"
+          class="text-input"
+          autocomplete="current-password"
+          [placeholder]="t().auth.passwordPlaceholder"
+          [value]="password()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onPasswordInput($event)"
+        />
+      </div>
+
+      @if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">{{ error }}</div>
+      }
+
+      <button
+        type="submit"
+        class="btn btn-primary auth-submit"
+        [disabled]="!canSubmit()"
+        [attr.aria-busy]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          {{ t().auth.loggingIn }}
+        } @else {
+          {{ t().auth.loginSubmit }}
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      {{ t().auth.noAccountPrompt }}
+      <a routerLink="/register" class="text-btn">{{ t().auth.createAccountLink }}</a>
+    </p>
+  </section>
+</div>

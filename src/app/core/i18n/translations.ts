@@ -12,6 +12,38 @@ export interface Translations {
     switchToLight: string;
     darkLabel: string;
     lightLabel: string;
+    logout: string;
+  };
+  auth: {
+    loginTitle: string;
+    loginSubtitle: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    identifierLabel: string;
+    identifierPlaceholder: string;
+    usernameLabel: string;
+    usernamePlaceholder: string;
+    usernameHint: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    passwordHint: string;
+    confirmPasswordLabel: string;
+    confirmPasswordPlaceholder: string;
+    passwordMismatch: string;
+    loginSubmit: string;
+    loggingIn: string;
+    registerSubmit: string;
+    registering: string;
+    noAccountPrompt: string;
+    createAccountLink: string;
+    hasAccountPrompt: string;
+    signInLink: string;
+    invalidCredentials: string;
+    conflictError: string;
+    validationError: string;
+    genericError: string;
   };
   nav: {
     ariaLabel: string;
@@ -242,6 +274,38 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       switchToLight: 'Ativar modo claro',
       darkLabel: 'Escuro',
       lightLabel: 'Claro',
+      logout: 'Sair',
+    },
+    auth: {
+      loginTitle: 'Entrar na sua conta',
+      loginSubtitle: 'Acesse suas letras analisadas e cards de memória salvos.',
+      registerTitle: 'Criar conta',
+      registerSubtitle: 'Cadastre-se para salvar suas análises de letras e praticar com cards.',
+      identifierLabel: 'Usuário ou e-mail',
+      identifierPlaceholder: 'Seu usuário ou e-mail',
+      usernameLabel: 'Usuário',
+      usernamePlaceholder: 'ex.: andrew_dev',
+      usernameHint: '3 a 25 caracteres: letras, números, ".", "-" ou "_".',
+      emailLabel: 'E-mail',
+      emailPlaceholder: 'voce@exemplo.com',
+      passwordLabel: 'Senha',
+      passwordPlaceholder: 'Sua senha',
+      passwordHint: 'Mínimo de 6 caracteres.',
+      confirmPasswordLabel: 'Confirmar senha',
+      confirmPasswordPlaceholder: 'Repita sua senha',
+      passwordMismatch: 'As senhas não coincidem.',
+      loginSubmit: 'Entrar',
+      loggingIn: 'Entrando...',
+      registerSubmit: 'Criar conta',
+      registering: 'Criando conta...',
+      noAccountPrompt: 'Ainda não tem uma conta?',
+      createAccountLink: 'Cadastre-se',
+      hasAccountPrompt: 'Já tem uma conta?',
+      signInLink: 'Fazer login',
+      invalidCredentials: 'Usuário/e-mail ou senha inválidos.',
+      conflictError: 'Este usuário ou e-mail já está cadastrado.',
+      validationError: 'Verifique os dados preenchidos e tente novamente.',
+      genericError: 'Não foi possível concluir a autenticação. Tente novamente.',
     },
     nav: {
       ariaLabel: 'Navegação principal',
@@ -376,7 +440,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
           'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.',
         serverError: 'Erro interno no servidor ao salvar o card. Tente novamente em instantes.',
         invalidCard:
-          'Verifique os campos: usuário (até 25 caracteres), texto original e tradução (até 500 caracteres cada).',
+          'Verifique os campos: texto original e tradução (até 500 caracteres cada).',
         generic: 'Não foi possível salvar o card de memória. Tente novamente.',
         loadFailed: 'Não foi possível carregar os cards salvos. Tente novamente.',
       },
@@ -444,8 +508,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       unreachable:
         'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.',
       serverError: 'Erro interno no servidor ao analisar a letra. Tente novamente em instantes.',
-      invalidLyrics:
-        'Preencha o nome da música (até 50 caracteres), o usuário (até 25 caracteres) e a letra.',
+      invalidLyrics: 'Preencha o nome da música (até 50 caracteres) e a letra.',
       generic: 'Não foi possível concluir a análise da letra. Tente novamente.',
     },
     savedLyrics: {
@@ -482,6 +545,38 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       switchToLight: 'Enable light mode',
       darkLabel: 'Dark',
       lightLabel: 'Light',
+      logout: 'Log out',
+    },
+    auth: {
+      loginTitle: 'Sign in to your account',
+      loginSubtitle: 'Access your analyzed lyrics and saved memory cards.',
+      registerTitle: 'Create an account',
+      registerSubtitle: 'Sign up to save your lyrics analyses and practice with flashcards.',
+      identifierLabel: 'Username or email',
+      identifierPlaceholder: 'Your username or email',
+      usernameLabel: 'Username',
+      usernamePlaceholder: 'e.g. andrew_dev',
+      usernameHint: '3 to 25 characters: letters, numbers, ".", "-", or "_".',
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@example.com',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Your password',
+      passwordHint: 'At least 6 characters.',
+      confirmPasswordLabel: 'Confirm password',
+      confirmPasswordPlaceholder: 'Repeat your password',
+      passwordMismatch: 'Passwords do not match.',
+      loginSubmit: 'Sign in',
+      loggingIn: 'Signing in...',
+      registerSubmit: 'Create account',
+      registering: 'Creating account...',
+      noAccountPrompt: "Don't have an account?",
+      createAccountLink: 'Sign up',
+      hasAccountPrompt: 'Already have an account?',
+      signInLink: 'Sign in',
+      invalidCredentials: 'Invalid username/email or password.',
+      conflictError: 'This username or email is already registered.',
+      validationError: 'Please check the form fields and try again.',
+      genericError: 'Could not complete authentication. Please try again.',
     },
     nav: {
       ariaLabel: 'Main navigation',
@@ -616,7 +711,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
           'Could not connect to the API. Make sure the backend is running at http://localhost:8080.',
         serverError: 'Internal server error while saving the card. Please try again shortly.',
         invalidCard:
-          'Please check the fields: username (up to 25 characters), original text and translation (up to 500 characters each).',
+          'Please check the fields: original text and translation (up to 500 characters each).',
         generic: 'Could not save the memory card. Please try again.',
         loadFailed: 'Could not load saved memory cards. Please try again.',
       },
@@ -684,8 +779,7 @@ export const TRANSLATIONS: Record<AppLocale, Translations> = {
       unreachable:
         'Could not connect to the API. Make sure the backend is running at http://localhost:8080.',
       serverError: 'Internal server error while analyzing the lyrics. Please try again shortly.',
-      invalidLyrics:
-        'Please provide the song name (up to 50 characters), username (up to 25 characters), and lyrics.',
+      invalidLyrics: 'Please provide the song name (up to 50 characters) and lyrics.',
       generic: 'Could not complete the lyrics analysis. Please try again.',
     },
     savedLyrics: {

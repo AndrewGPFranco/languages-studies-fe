@@ -1,0 +1,114 @@
+<div class="auth-page">
+  <section class="auth-card" aria-labelledby="register-heading">
+    <div class="auth-header">
+      <h1 id="register-heading" class="auth-title">{{ t().auth.registerTitle }}</h1>
+      <p class="auth-subtitle">{{ t().auth.registerSubtitle }}</p>
+    </div>
+
+    <form class="auth-form" (submit)="submit($event)" novalidate>
+      <div class="field-group">
+        <div class="field-header-row">
+          <label for="register-username" class="field-label">
+            {{ t().auth.usernameLabel }}
+          </label>
+          <span class="meta-counter" aria-hidden="true">
+            {{ username().length }}/{{ usernameMaxLength }}
+          </span>
+        </div>
+        <input
+          id="register-username"
+          type="text"
+          class="text-input"
+          autocomplete="username"
+          [attr.maxlength]="usernameMaxLength"
+          [placeholder]="t().auth.usernamePlaceholder"
+          [value]="username()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onUsernameInput($event)"
+        />
+        <span class="field-hint">{{ t().auth.usernameHint }}</span>
+      </div>
+
+      <div class="field-group">
+        <label for="register-email" class="field-label">
+          {{ t().auth.emailLabel }}
+        </label>
+        <input
+          id="register-email"
+          type="email"
+          class="text-input"
+          autocomplete="email"
+          [attr.maxlength]="emailMaxLength"
+          [placeholder]="t().auth.emailPlaceholder"
+          [value]="email()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onEmailInput($event)"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="register-password" class="field-label">
+          {{ t().auth.passwordLabel }}
+        </label>
+        <input
+          id="register-password"
+          type="password"
+          class="text-input"
+          autocomplete="new-password"
+          [attr.maxlength]="passwordMaxLength"
+          [placeholder]="t().auth.passwordPlaceholder"
+          [value]="password()"
+          [disabled]="isSubmitting()"
+          required
+          (input)="onPasswordInput($event)"
+        />
+        <span class="field-hint">{{ t().auth.passwordHint }}</span>
+      </div>
+
+      <div class="field-group">
+        <label for="register-confirm-password" class="field-label">
+          {{ t().auth.confirmPasswordLabel }}
+        </label>
+        <input
+          id="register-confirm-password"
+          type="password"
+          class="text-input"
+          autocomplete="new-password"
+          [attr.maxlength]="passwordMaxLength"
+          [placeholder]="t().auth.confirmPasswordPlaceholder"
+          [value]="confirmPassword()"
+          [disabled]="isSubmitting()"
+          (input)="onConfirmPasswordInput($event)"
+        />
+        @if (showPasswordMismatch()) {
+          <span class="field-error" role="alert">{{ t().auth.passwordMismatch }}</span>
+        }
+      </div>
+
+      @if (errorMessage(); as error) {
+        <div class="error-banner" role="alert">{{ error }}</div>
+      }
+
+      <button
+        type="submit"
+        class="btn btn-primary auth-submit"
+        [disabled]="!canSubmit()"
+        [attr.aria-busy]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          {{ t().auth.registering }}
+        } @else {
+          {{ t().auth.registerSubmit }}
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      {{ t().auth.hasAccountPrompt }}
+      <a routerLink="/login" class="text-btn">{{ t().auth.signInLink }}</a>
+    </p>
+  </section>
+</div>

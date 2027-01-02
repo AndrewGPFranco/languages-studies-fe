@@ -38,7 +38,6 @@ describe('LyricsAnalyzerService', () => {
       .analyze({
         songName: '  Butterfly Fly Away  ',
         lyrics: '  Butterfly, fly away  ',
-        username: '  andrew  ',
       })
       .subscribe((res) => {
         result = res;
@@ -49,7 +48,6 @@ describe('LyricsAnalyzerService', () => {
     expect(req.request.body).toEqual({
       songName: 'Butterfly Fly Away',
       lyrics: 'Butterfly, fly away',
-      username: 'andrew',
     });
     req.flush(mockResponse);
 

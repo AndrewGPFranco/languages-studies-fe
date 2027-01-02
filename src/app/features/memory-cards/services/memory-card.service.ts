@@ -19,7 +19,6 @@ export class MemoryCardService {
       language: input.language,
       sourceCard: input.sourceCard,
       forStudies: input.forStudies,
-      username: input.username.trim(),
     };
 
     return this.http.post(this.baseUrl, payload, { responseType: 'text' });

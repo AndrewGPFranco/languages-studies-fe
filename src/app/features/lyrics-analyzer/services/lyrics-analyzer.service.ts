@@ -16,7 +16,6 @@ export class LyricsAnalyzerService {
     const payload: InputLyricsAnalysisRequest = {
       songName: input.songName.trim(),
       lyrics: input.lyrics.trim(),
-      username: input.username.trim(),
     };
 
     return this.http.post<LyricsAnalysisResponse>(`${this.baseUrl}/analyze`, payload);
